@@ -76,7 +76,7 @@ updateSupplier(id: number, formData: FormData): Observable<any> {
 
 // Inside your SupplierService class
 sendEmailReminder(payload: any) {
-  // Replace this.apiUrl with your microservice URL (e.g., http://localhost:3005/api/supplier)
+  // Replace this.apiUrl with your microservice URL (e.g., http://localhost:3004/api/supplier)
   return this.http.post(`${this.baseUrl}/send-reminder`, payload);
 }
 

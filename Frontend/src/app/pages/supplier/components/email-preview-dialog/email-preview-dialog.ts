@@ -8,7 +8,7 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
   selector: 'app-email-preview-dialog',
   standalone: true,
   imports: [MatDialogModule, MatButtonModule, CommonModule],
-  encapsulation: ViewEncapsulation.None, // Vital to apply the email's inline CSS rules inside the modal
+  encapsulation: ViewEncapsulation.None, 
   template: `
     <h2 mat-dialog-title style="color: #0f172a; font-weight: 700;">Review System Broadcast</h2>
     
@@ -33,8 +33,6 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 export class EmailPreviewDialog {
   data = inject(MAT_DIALOG_DATA);
   private sanitizer = inject(DomSanitizer);
-
-  // Computes and sanitizes the layout text safely to prevent XSS warnings
   get sanitizedContent(): SafeHtml {
     return this.sanitizer.bypassSecurityTrustHtml(this.data.serverCompiledHtml);
   }

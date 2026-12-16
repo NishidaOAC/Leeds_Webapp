@@ -4,6 +4,13 @@ import { ActivatedRoute, RouterModule } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { SupplierService } from '../services/supplier.service';
 import { MatDialog } from '@angular/material/dialog';
+import { MatCardModule } from '@angular/material/card';
+import { MatTableModule } from '@angular/material/table';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { Confirmdeletedialog } from '../../common/confirmdeletedialog/confirmdeletedialog';
 
 export interface Document {
@@ -20,11 +27,24 @@ export interface Document {
 @Component({
   selector: 'app-supplier-documents',
   standalone: true,
-  imports: [CommonModule, RouterModule], 
+  imports: [
+    CommonModule,
+    RouterModule,
+    MatCardModule,
+    MatTableModule,
+    MatButtonModule,
+    MatIconModule,
+    MatDividerModule,
+    MatProgressSpinnerModule,
+    MatTooltipModule
+  ],
   templateUrl: './supplier-documents.html',
   styleUrl: './supplier-documents.scss',
 })
 export class SupplierDocuments implements OnInit {
+  displayedRefColumns: string[] = ['index', 'companyName', 'email', 'phone', 'response'];
+  displayedDocColumns: string[] = ['documentType', 'fileName', 'meta', 'validTo', 'actions'];
+
   role: string = '';
     ngOnInit(): void {
        const id = this.route.snapshot.paramMap.get('id');

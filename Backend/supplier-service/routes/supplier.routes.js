@@ -59,7 +59,7 @@ router.post(
   '/register', 
   authenticateToken, 
   authorizePower('Admin', 'QualityAdmin', 'SuperAdmin'), 
-  uploadLimiter, // Added Rate Limiter
+  uploadLimiter, 
   cpUpload, 
   validateMagicBytes, 
   supplierCtrl.onboardSupplier

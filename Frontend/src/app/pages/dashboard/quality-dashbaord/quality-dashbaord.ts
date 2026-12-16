@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatTableModule } from '@angular/material/table';
@@ -39,10 +39,8 @@ export class QualityDashbaord implements OnInit {
     'CONDITIONAL': { label: 'Conditional Approval', class: 'badge-conditional' }
   };
 
-  constructor(
-    private supplierService: SupplierService, 
-    private router: Router
-  ) {}
+  private supplierService = inject(SupplierService);
+  private router = inject(Router);
 
   ngOnInit() {
     this.loadAlerts();

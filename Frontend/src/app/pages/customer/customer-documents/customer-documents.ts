@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
@@ -27,11 +27,9 @@ export class CustomerDocuments implements OnInit {
 
 
 
-  constructor(
-    private route: ActivatedRoute,
-    private customerService: CustomerService,
-    private sanitizer: DomSanitizer
-  ) {}
+  private route = inject(ActivatedRoute);
+  private customerService = inject(CustomerService);
+  private sanitizer = inject(DomSanitizer);
 
   ngOnInit(): void {
     this.customerId = this.route.snapshot.paramMap.get('id');

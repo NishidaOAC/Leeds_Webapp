@@ -1,5 +1,5 @@
 import { BreakpointObserver, MediaMatcher } from '@angular/cdk/layout';
-import { Component, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
+import { Component, inject, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { MatSidenav, MatSidenavContent, MatSidenavContainer } from '@angular/material/sidenav';
 import { filter } from 'rxjs/operators';
@@ -67,10 +67,10 @@ export class FullComponent implements OnInit {
 
   username: string;
   role!: string;
-  constructor(
-    private router: Router,
-    private breakpointObserver: BreakpointObserver,
-  ) {
+  private router = inject(Router);
+  private breakpointObserver = inject(BreakpointObserver);
+
+  constructor() {
         const token: any = localStorage.getItem('user')
         let user = JSON.parse(token)
         this.username = user.name;

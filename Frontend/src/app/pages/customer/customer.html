@@ -18,32 +18,40 @@
     </div>
   </div>
 
-  <div *ngIf="isAirlineOrMro || customer.customerType === 'OTHER'" class="doc-section">
+  @if (isAirlineOrMro || customer.customerType === 'OTHER') {
+  <div class="doc-section">
     <h3>Required Compliance Documents</h3>
     
     <div class="doc-item">
       <strong><i class="bi bi-file-earmark-check"></i> KYC Document</strong>
       <p>{{ customer.customerType === 'OTHER' ? 'One-time document' : 'Validity: 1 Year' }}</p>
-      <p class="expiry" *ngIf="isAirlineOrMro">Expiry: 31st December</p>
+      @if (isAirlineOrMro) {
+      <p class="expiry">Expiry: 31st December</p>
+      }
       <input type="file" (change)="onFileSelected($event, 'KYC')" />
       <input type="text" class="remark-input" [(ngModel)]="documentRemarks['KYC']" placeholder="Add KYC notes..." />
     </div>
 
-    <div class="doc-item" *ngIf="isAirlineOrMro">
+    @if (isAirlineOrMro) {
+    <div class="doc-item">
       <strong><i class="bi bi-shield-check"></i> Export Compliance Form</strong>
       <p>Validity: 1 Year</p>
       <p class="expiry">Expiry: 31st December</p>
       <input type="file" (change)="onFileSelected($event, 'EXPORT')" />
       <input type="text" class="remark-input" [(ngModel)]="documentRemarks['EXPORT']" placeholder="Add Export notes..." />
     </div>
+    }
 
-    <div class="doc-item" *ngIf="customer.customerType === 'OTHER'">
+    @if (customer.customerType === 'OTHER') {
+    <div class="doc-item">
       <strong><i class="bi bi-person-badge"></i> End User Certificate (EUC)</strong>
       <p>One-time document</p>
       <input type="file" (change)="onFileSelected($event, 'EUC')" />
       <input type="text" class="remark-input" [(ngModel)]="documentRemarks['EUC']" placeholder="Add EUC notes..." />
     </div>
+    }
   </div>
+  }
 
   <div class="info-box mt-4">
     <i class="bi bi-info-circle-fill me-2"></i>

@@ -1,5 +1,6 @@
+@if (isViewReady) {
 <mat-tab-group class="horizontal-tabs" [selectedIndex]="selectedTabIndex" 
-(selectedTabChange)="onTabChange($event.index)" *ngIf="isViewReady">
+(selectedTabChange)="onTabChange($event.index)">
   @if(roleName !=='Admin'){
     <mat-tab>
       <mat-card style="margin-top: 20px;">
@@ -57,3 +58,4 @@
   </mat-tab>
 
 </mat-tab-group>
+}

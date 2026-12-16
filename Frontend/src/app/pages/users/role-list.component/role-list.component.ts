@@ -29,7 +29,8 @@ export class RoleListComponent {
    loading = true;
    dataSource1 = new MatTableDataSource<any>([]);
    displayedColumns1 = ['role', 'abbreviation', 'power', 'actions'];
-   constructor(private ps: DesignationServices, private router: Router) {}
+   private ps = inject(DesignationServices);
+   private router = inject(Router);
  
  
    ngOnInit() {

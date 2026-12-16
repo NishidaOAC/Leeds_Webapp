@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { PerformaInvoice } from './performa-invoice';
@@ -21,7 +21,7 @@ export class InvoiceService {
     return this.state.get(key);
   }
 
-  constructor(private _http:HttpClient) { }
+  private _http = inject(HttpClient);
   
   getDashboardCCPI(status?: string, currentPage?: number, pageSize?: number): Observable<any[]>{
     return this._http.get<any[]>(this.url + `/dashboard/cc/?status=${status}&page=${currentPage}&pageSize=${pageSize}`);

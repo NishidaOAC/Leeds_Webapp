@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Company } from './company';
@@ -10,8 +10,7 @@ import { Company } from './company';
 export class CompanyService {
 
   private apiUrl = `${environment.apiUrl}/payments/company`;
-
-  constructor(private http: HttpClient) { }
+  private http = inject(HttpClient);
 
 
   // company.service.ts

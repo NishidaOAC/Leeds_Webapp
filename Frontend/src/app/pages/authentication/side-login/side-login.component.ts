@@ -23,12 +23,11 @@ import { ForgotPassword } from './forgot-password/forgot-password';
 })
 export class AppSideLoginComponent {
   loginForm: FormGroup;
+  private fb = inject(FormBuilder);
+  private auth = inject(AuthService);
+  private router = inject(Router);
 
-  constructor(
-    private fb: FormBuilder,
-    private auth: AuthService,
-    private router: Router
-  ) {
+  constructor() {
     this.loginForm = this.fb.group({
       empNo: ['', [Validators.required]],
       password: ['', Validators.required],

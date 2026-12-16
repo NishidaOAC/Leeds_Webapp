@@ -27,9 +27,11 @@
             <mat-form-field appearance="outline" class="full-width">
               <mat-label>Team Wise</mat-label>
               <mat-select [(value)]="teamId" (selectionChange)="getTeamWise($event)" [disabled]="isTeamDisabled || isDisabled">
-                <mat-option *ngFor="let item of teams" [value]="item.id">
+                @for (item of teams; track item.id ?? $index) {
+                <mat-option [value]="item.id">
                   {{ item.teamName }}
                 </mat-option>
+                }
               </mat-select>
             </mat-form-field>
           </div>
@@ -38,9 +40,11 @@
             <mat-form-field appearance="outline" class="full-width">
               <mat-label>Added By</mat-label>
               <mat-select [(value)]="addedBy" #id (selectionChange)="getAdded(id.value)" [disabled]="isTeamDisabled">
-                <mat-option *ngFor="let item of Users" [value]="item.id">
+                @for (item of Users; track item.id ?? $index) {
+                <mat-option [value]="item.id">
                   {{ item.name }}
                 </mat-option>
+                }
               </mat-select>
             </mat-form-field>
           </div>
@@ -219,7 +223,9 @@
                       <span class="status-badge" [ngClass]="getStatusClass(invoice.status)">
                         <mat-icon class="status-icon">{{ getStatusIcon(invoice.status) }}</mat-icon>
                         <span class="status-text">{{ getStatusDisplay(invoice.status) }}</span>
-                        <span class="status-count" *ngIf="invoice.count > 1">({{invoice.count}})</span>
+                        @if (invoice.count > 1) {
+                        <span class="status-count">({{invoice.count}})</span>
+                        }
                       </span>
                     </div>
                   </td>

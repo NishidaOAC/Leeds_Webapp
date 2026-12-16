@@ -5,7 +5,8 @@
       <p class="subtitle">Monitor compliance and manage customer certifications</p>
     </div>
 
-    <div class="table-wrapper" *ngIf="!loading; else loader">
+    @if (!loading) {
+    <div class="table-wrapper">
       <table class="modern-table">
         <thead>
           <tr>
@@ -16,7 +17,8 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let c of customers">
+          @for (c of customers; track c.id ?? $index) {
+          <tr>
             <td>
               <div class="cust-info">
                 <span class="cust-name">{{ c.name }}</span>
@@ -32,11 +34,15 @@
 
             <td>
               <div class="doc-links">
-                <button *ngFor="let doc of c.Documents" (click)="previewDoc(doc.id, doc.fileName || '')"
+                @for (doc of c.Documents; track doc.id ?? $index) {
+                <button (click)="previewDoc(doc.id, doc.fileName || '')"
                   class="doc-pill" [disabled]="!doc.s3Key" [title]="doc.fileName">
                   <span class="icon">📄</span> {{ doc.documentType }}
                 </button>
-                <em *ngIf="!c.Documents?.length" class="empty-txt">No documents linked</em>
+                }
+                @if (!c.Documents?.length) {
+                <em class="empty-txt">No documents linked</em>
+                }
               </div>
             </td>
 
@@ -51,9 +57,13 @@
 </button>
             </td>
           </tr>
+          }
         </tbody>
       </table>
     </div>
+    } @else {
+    <div class="loading-state">Loading records...</div>
+    }
   </div>
 
   <div class="preview-panel" [class.open]="selectedDocUrl">
@@ -63,23 +73,25 @@
     </div>
 
     <div class="preview-body">
-      <div *ngIf="isPreviewLoading" class="preview-loader">Fetching file...</div>
+      @if (isPreviewLoading) {
+      <div class="preview-loader">Fetching file...</div>
+      }
 
-      <ng-container *ngIf="selectedDocUrl && !isPreviewLoading">
-        <iframe *ngIf="isPdf" [src]="selectedDocUrl" width="100%" height="100%"></iframe>
-
-        <div class="img-container" *ngIf="!isPdf">
+      @if (selectedDocUrl && !isPreviewLoading) {
+        @if (isPdf) {
+        <iframe [src]="selectedDocUrl" width="100%" height="100%"></iframe>
+        } @else {
+        <div class="img-container">
           <img [src]="selectedDocUrl" alt="Document Preview">
         </div>
-      </ng-container>
+        }
+      }
 
-      <div *ngIf="!selectedDocUrl && !isPreviewLoading" class="no-selection">
+      @if (!selectedDocUrl && !isPreviewLoading) {
+      <div class="no-selection">
         Select a document to preview content here.
       </div>
+      }
     </div>
   </div>
 </div>
-
-<ng-template #loader>
-  <div class="loading-state">Loading records...</div>
-</ng-template>

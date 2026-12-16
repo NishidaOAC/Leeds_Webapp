@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { CustomerService } from '../services/customer.service';
 import { RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -21,10 +21,8 @@ export class CustomerList implements OnInit {
   isPreviewLoading = false;
   isPdf = false;
 
-  constructor(
-    private customerService: CustomerService,
-    private sanitizer: DomSanitizer // Needed to allow external URLs in iframes
-  ) {}
+  private customerService = inject(CustomerService);
+  private sanitizer = inject(DomSanitizer); // Needed to allow external URLs in iframes
 
   ngOnInit() {
     this.loadCustomers();

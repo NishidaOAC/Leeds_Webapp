@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 
@@ -7,9 +7,8 @@ import { environment } from '../../../../environments/environment';
   providedIn: 'root',
 })
 export class DesignationServices {
-    private apiUrl = `${environment.apiUrl}/auth/role`;
-  
-  constructor(private http: HttpClient) { }
+  private apiUrl = `${environment.apiUrl}/auth/role`;
+  private http = inject(HttpClient);
 
   // Role methods
   createRole(role: any): Observable<any> {

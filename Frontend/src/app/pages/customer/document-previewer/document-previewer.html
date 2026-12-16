@@ -5,10 +5,13 @@
       <button class="close-x" (click)="close()">✕</button>
     </div>
     <div class="preview-body">
-      <iframe *ngIf="isPdf" [src]="docUrl" frameborder="0"></iframe>
-      <div class="image-container" *ngIf="!isPdf">
+      @if (isPdf) {
+      <iframe [src]="docUrl" frameborder="0"></iframe>
+      } @else {
+      <div class="image-container">
         <img [src]="docUrl" alt="Document Preview" />
       </div>
+      }
     </div>
   </div>
 </div>

@@ -63,21 +63,40 @@ mat-nav-list.sidebar-list,
     color: #94a3b8 !important;
     transition: all 0.2s ease-in-out !important;
 
+    .mdc-list-item__content {
+      display: flex !important;
+      align-items: center !important;
+      width: 100% !important;
+      padding: 0 !important;
+    }
+
+    .mdc-list-item__primary-text,
+    .mat-mdc-list-item-unscoped-content {
+      display: flex !important;
+      align-items: center !important;
+      width: 100% !important;
+      line-height: 1 !important;
+    }
+
     .routeIcon,
     mat-icon {
       font-size: 18px !important;
       width: 18px !important;
       height: 18px !important;
+      line-height: 18px !important;
       margin-right: 10px !important;
       color: #38bdf8 !important; /* Vibrant Cyan/Blue Icons */
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
       flex-shrink: 0 !important;
       transition: transform 0.2s ease;
     }
 
-    .hide-menu,
-    span {
+    .hide-menu {
       font-size: 12px !important;
       font-weight: 500 !important;
+      line-height: 1.25 !important;
       white-space: nowrap !important;
       overflow: hidden !important;
       text-overflow: ellipsis !important;

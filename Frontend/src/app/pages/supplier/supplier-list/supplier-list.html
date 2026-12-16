@@ -1,11 +1,13 @@
 <div class="main-layout">
   <!-- Full-Screen Global Loading Overlay -->
-  <div *ngIf="loading" class="global-loader-overlay">
+  @if (loading) {
+  <div class="global-loader-overlay">
     <div class="loader-content">
       <mat-spinner diameter="50"></mat-spinner>
       <p>Dispatching Email Notice...</p>
     </div>
   </div>
+  }
 
   <div class="customer-list-container">
     <!-- Header Section -->
@@ -16,14 +18,15 @@
         </div>
         <div class="search-wrapper">
           <i class="bi bi-search search-icon"></i>
-          <input type="text" placeholder="Search by Identity..." (input)="onSearch($event)" class="search-input" />
+          <input type="text" placeholder="Search by name..." (input)="onSearch($event)" class="search-input" />
         </div>
       </div>
     </header>
 
     <!-- Table Container Card -->
     <div class="erp-card shadow-sm">
-      <div class="table-responsive" *ngIf="!loading; else loader">
+      @if (!loading) {
+      <div class="table-responsive">
         <table class="erp-table">
           <thead>
             <tr>
@@ -36,7 +39,8 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let s of suppliers">
+            @for (s of suppliers; track s.id ?? $index) {
+            <tr>
               <td>
                 <div class="identity-stack">
                   <a href="javascript:void(0)" class="name supplier-link" style="text-decoration: none;"
@@ -71,10 +75,12 @@
               <!-- Certifications Badges -->
               <td>
                 <div class="doc-pill-container">
-                  <span *ngFor="let doc of s.Documents" class="erp-pill">
+                  @for (doc of s.Documents; track doc.id ?? $index) {
+                  <span class="erp-pill">
                     <i class="bi bi-file-earmark-pdf"></i>
                     {{ doc.documentType === 'QUALITY_CERT' ? doc.fileName : doc.documentType }}
                   </span>
+                  }
                 </div>
               </td>
 
@@ -103,9 +109,16 @@
                 </div>
               </td>
             </tr>
+            }
           </tbody>
         </table>
       </div>
+      } @else {
+      <div class="erp-loader-overlay">
+        <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+        <p>Synchronizing Master Data...</p>
+      </div>
+      }
     </div>
 
     <!-- Paginator Footer -->
@@ -116,11 +129,3 @@
     </div>
   </div>
 </div>
-
-<!-- Inline Synchronizing Loader Template -->
-<ng-template #loader>
-  <div class="erp-loader-overlay">
-    <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
-    <p>Synchronizing Master Data...</p>
-  </div>
-</ng-template>

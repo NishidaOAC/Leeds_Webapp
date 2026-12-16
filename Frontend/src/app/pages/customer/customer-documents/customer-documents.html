@@ -6,11 +6,13 @@
       </button>
       <div class="title-group">
         <h1>Manage Documents</h1>
-        <div class="customer-info" *ngIf="customerData">
+        @if (customerData) {
+        <div class="customer-info">
           <span class="customer-name">{{ customerData.name }}</span>
           <span class="divider">|</span>
           <span class="customer-type">{{ customerData.customerType }}</span>
         </div>
+        }
       </div>
     </div>
     
@@ -22,13 +24,17 @@
   
 
   <div class="content-card">
-    <div class="loader" *ngIf="loading">
+    @if (loading) {
+    <div class="loader">
       <div class="spinner"></div>
       <p>Fetching compliance records...</p>
     </div>
+    }
 
-    <div class="doc-grid" *ngIf="!loading && documents.length > 0">
-      <div class="doc-card" *ngFor="let doc of documents">
+    @if (!loading && documents.length > 0) {
+    <div class="doc-grid">
+      @for (doc of documents; track doc.id ?? $index) {
+      <div class="doc-card">
         <div class="card-header">
           <div class="icon-wrapper">📄</div>
           <div class="status-badge" [ngClass]="getStatusClass(doc.status)">
@@ -51,10 +57,12 @@
             <span>{{ doc.validTo | date:'dd MMM yyyy' }}</span>
           </div>
 
-          <div class="remarks-preview" *ngIf="doc.remarks">
+          @if (doc.remarks) {
+          <div class="remarks-preview">
             <label>Remarks:</label>
             <p>"{{ doc.remarks }}"</p>
           </div>
+          }
         </div>
 
         <div class="card-footer">
@@ -64,34 +72,41 @@
           <button class="btn-icon-delete" title="Delete Document">🗑️</button>
         </div>
       </div>
+      }
     </div>
+    }
 
-    <div class="empty-state" *ngIf="!loading && documents.length === 0">
+    @if (!loading && documents.length === 0) {
+    <div class="empty-state">
       <div class="icon-circle">📂</div>
       <h3>No Documents Found</h3>
       <p>This customer doesn't have any compliance files uploaded yet.</p>
     </div>
+    }
   </div>
 </div>
 
-<div class="preview-overlay" *ngIf="selectedDocUrl">
+@if (selectedDocUrl) {
+<div class="preview-overlay">
   <div class="preview-window">
     <div class="preview-header">
       <h3>Document Preview</h3>
       <button class="close-x" (click)="closePreview()">✕</button>
     </div>
     <div class="preview-body">
-      <iframe *ngIf="isPdf" [src]="selectedDocUrl"></iframe>
-      <img *ngIf="!isPdf" [src]="selectedDocUrl" />
+      @if (isPdf) {
+      <iframe [src]="selectedDocUrl"></iframe>
+      } @else {
+      <img [src]="selectedDocUrl" />
+      }
     </div>
   </div>
 </div>
 
-
 <app-document-previewer 
-  *ngIf="selectedDocUrl"
   [docUrl]="selectedDocUrl"
   [isPdf]="isPdf"
   [fileName]="selectedDocName"
   (onClose)="closePreview()">
 </app-document-previewer>
+}

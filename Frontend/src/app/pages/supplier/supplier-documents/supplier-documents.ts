@@ -72,11 +72,9 @@ export class SupplierDocuments implements OnInit {
   selectedDocName: string = '';
   isPdf: boolean = false;
 
-  constructor(
-    private route: ActivatedRoute,
-    private supplierService: SupplierService,
-    private sanitizer: DomSanitizer
-  ) {}
+  private route = inject(ActivatedRoute);
+  private supplierService = inject(SupplierService);
+  private sanitizer = inject(DomSanitizer);
 
 
 

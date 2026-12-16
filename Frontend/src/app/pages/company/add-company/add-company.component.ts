@@ -46,6 +46,8 @@ import { Router } from '@angular/router';
 export class AddCompanyComponent {
   dialogRef = inject(MatDialogRef<AddCompanyComponent>, { optional: true })
   dialogData = inject(MAT_DIALOG_DATA, { optional: true });
+  private fb = inject(FormBuilder);
+  private http = inject(HttpClient);
   companyForm: FormGroup;
 
   toggleCompanyType(type: 'customer' | 'supplier'): void {
@@ -55,7 +57,7 @@ export class AddCompanyComponent {
     }
   }
 
-  constructor(private fb: FormBuilder, private http: HttpClient) {
+  constructor() {
     this.companyForm = this.fb.group({
       companyName: ['', Validators.required],
       code: [''],

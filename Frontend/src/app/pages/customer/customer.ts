@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CustomerService } from './services/customer.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -25,7 +25,7 @@ export class Customer {
     'EUC': ''
   };
 
-  constructor(private customerService: CustomerService) {}
+  private customerService = inject(CustomerService);
 
   get isAirlineOrMro(): boolean {
     return this.customer.customerType === 'AIRLINE' || this.customer.customerType === 'MRO';

@@ -27,7 +27,6 @@ const Supplier = sequelize.define('Supplier', {
     references: { model: 'onboarding_statuses', key: 'id' },
     allowNull: true
   },
-  // Added JSON field for multi-cert support
   certifications: {
     type: DataTypes.JSON, 
     allowNull: true,

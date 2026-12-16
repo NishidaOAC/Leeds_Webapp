@@ -1,24 +1,34 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
+import { MatTableModule } from '@angular/material/table';
+import { MatCardModule } from '@angular/material/card';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 import { SupplierService } from '../../supplier/services/supplier.service';
 import { Router } from '@angular/router';
 
-
 @Component({
   selector: 'app-quality-dashbaord',
-   standalone: true,
-  imports: [CommonModule, MatPaginatorModule], 
+  standalone: true,
+  imports: [
+    CommonModule,
+    MatPaginatorModule,
+    MatTableModule,
+    MatCardModule,
+    MatButtonModule,
+    MatIconModule
+  ],
   templateUrl: './quality-dashbaord.html',
   styleUrl: './quality-dashbaord.scss',
 })
-export class QualityDashbaord {
+export class QualityDashbaord implements OnInit {
+  displayedColumns: string[] = ['supplier', 'approvalType', 'expiryTimeline', 'riskStatus', 'actions'];
 
- expiredSuppliers: any[] = [];
-  pagedSuppliers: any[] = []; 
-  
+  expiredSuppliers: any[] = [];
+  pagedSuppliers: any[] = [];
+
   stats = { expired: 0, warning: 0, active: 0 };
-
 
   pageSize = 5;
   currentPage = 0;
@@ -110,7 +120,11 @@ updateKPIs() {
   requestRenewal(supplier: any) {
     this.router.navigate(['/dashboard/supplier/renewal', supplier.id]);
   }
-getRiskColor(days: number): string {
-  return days < 0 ? '#ef4444' : days <= 7 ? '#f59e0b' : '#10b981';
-}
+  getRiskColor(days: number): string {
+    return days < 0 ? '#dc2626' : days <= 7 ? '#d97706' : '#16a34a';
+  }
+
+  getStatusBadgeClass(days: number): string {
+    return days < 0 ? 'status-expired' : days <= 7 ? 'status-warning' : 'status-healthy';
+  }
 }

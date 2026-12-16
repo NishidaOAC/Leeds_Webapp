@@ -1,88 +1,110 @@
-<div class="corporate-container">
+<div class="quality-dashboard">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Supplier Compliance Dashboard</h2>
+      <p class="page-subtitle">Monitor vendor certification expiries, risk status, and renewal actions.</p>
+    </div>
+  </div>
 
-    <div class="dashboard-header-block">
-        <div class="header-main-title">
-            <h1>Internal <span class="gradient-text">Supplier Compliance Console</span></h1>
-            <p class="header-subtitle">Administrative audit dashboard for monitoring vendor data tracking, risk
-                assessment, and global credentialing actions.</p>
-        </div>
+  <!-- Summary Cards -->
+  <div class="summary-grid">
+    <mat-card class="summary-card cardBorder">
+      <mat-card-content>
+        <div class="summary-label">Expired Certifications</div>
+        <div class="summary-value text-danger">{{ stats.expired }}</div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="summary-card cardBorder">
+      <mat-card-content>
+        <div class="summary-label">Expiring Soon (&lt; 7 Days)</div>
+        <div class="summary-value text-warning">{{ stats.warning }}</div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="summary-card cardBorder">
+      <mat-card-content>
+        <div class="summary-label">Total Portfolio Actions</div>
+        <div class="summary-value text-primary">{{ stats.active }}</div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Angular Material Table Card -->
+  <mat-card class="table-card cardBorder">
+    <div class="table-responsive">
+      <table mat-table [dataSource]="pagedSuppliers" class="standard-mat-table">
+
+        <!-- Supplier Profile Column -->
+        <ng-container matColumnDef="supplier">
+          <th mat-header-cell *matHeaderCellDef>Supplier Profile</th>
+          <td mat-cell *matCellDef="let s">
+            <div class="supplier-name">{{ s.name }}</div>
+            <div class="supplier-email">{{ s.email }}</div>
+          </td>
+        </ng-container>
+
+        <!-- Approval Type Column -->
+        <ng-container matColumnDef="approvalType">
+          <th mat-header-cell *matHeaderCellDef>Approval Type</th>
+          <td mat-cell *matCellDef="let s">
+            <span class="approval-badge" [ngClass]="s.theme.class">
+              {{ s.theme.label }}
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- Expiry Timeline Column -->
+        <ng-container matColumnDef="expiryTimeline">
+          <th mat-header-cell *matHeaderCellDef>Expiry Timeline</th>
+          <td mat-cell *matCellDef="let s">
+            <div class="expiry-date">{{ s.expiryDate | date:'dd-MM-yyyy' }}</div>
+            <div class="expiry-days" [style.color]="getRiskColor(s.daysRemaining)">
+              {{ s.daysRemaining < 0 ? (-s.daysRemaining + ' days overdue') : s.daysRemaining === 0 ? 'Expires today' : s.daysRemaining + ' days left' }}
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Risk Status Column -->
+        <ng-container matColumnDef="riskStatus">
+          <th mat-header-cell *matHeaderCellDef>Risk Status</th>
+          <td mat-cell *matCellDef="let s">
+            <span class="status-pill" [ngClass]="getStatusBadgeClass(s.daysRemaining)">
+              <span class="dot" [style.background]="getRiskColor(s.daysRemaining)"></span>
+              {{ s.computedStatus }}
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- Actions Column -->
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef class="text-end">Actions</th>
+          <td mat-cell *matCellDef="let s" class="text-end">
+            <button mat-stroked-button color="primary" class="action-btn" (click)="requestRenewal(s)">
+              Process Renewal
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="data-row"></tr>
+
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell empty-cell" [attr.colspan]="displayedColumns.length">
+            No supplier compliance records found.
+          </td>
+        </tr>
+      </table>
     </div>
 
-    <div class="kpi-ribbon">
-        <div class="kpi-card border-red">
-            <div class="kpi-main">
-                <span class="kpi-num color-red">{{stats.expired}}</span>
-                <span class="kpi-text">EXPIRED CERTIFICATIONS</span>
-            </div>
-        </div>
-        <div class="kpi-card border-yellow">
-            <div class="kpi-main">
-                <span class="kpi-num color-yellow">{{stats.warning}}</span>
-                <span class="kpi-text">EXPIRING SOON ( &lt; 7 DAYS )</span>
-            </div>
-        </div>
-        <div class="kpi-card border-blue">
-            <div class="kpi-main">
-                <span class="kpi-num color-blue">{{stats.active}}</span>
-                <span class="kpi-text">TOTAL PORTFOLIO ACTIONS</span>
-            </div>
-        </div>
-    </div>
-
-    <div class="table-wrapper">
-        <table class="corp-table">
-            <thead>
-                <tr>
-                    <th>Supplier Profile</th>
-                    <th>Approval Type</th>
-                    <th>Expiry Timeline</th>
-                    <th>Risk Status</th>
-                    <th class="text-end">Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr *ngFor="let s of pagedSuppliers" [ngClass]="s.urgencyClass">
-                    <td>
-                        <div class="font-bold">{{s.name}}</div>
-                        <div class="text-xs text-gray-500">{{s.email}}</div>
-                    </td>
-                    <td>
-                        <span class="corp-badge" [ngClass]="s.theme.class">
-                            {{s.theme.label}}
-                        </span>
-                    </td>
-                    <td>
-                        <div class="font-medium">{{s.expiryDate | date:'dd-MM-yyyy'}}</div>
-
-
-
-                        <div class="text-xs fw-semibold" [style.color]="getRiskColor(s.daysRemaining)">
-                            {{ s.daysRemaining < 0 ? (-s.daysRemaining + ' days overdue' ) : s.daysRemaining===0
-                                ? 'EXPIRES TODAY' : s.daysRemaining + ' days left' }} </div>
-                    </td>
-                    <td>
-                        <div class="status-indicator">
-                            <span class="dot" [style.background]="getRiskColor(s.daysRemaining)"></span>
-                            <span class="status-text fw-semibold" [style.color]="getRiskColor(s.daysRemaining)">
-                                {{ s.computedStatus }}
-                            </span>
-                        </div>
-                    </td>
-                    <td class="text-end">
-                        <button class="btn-corp-action" (click)="requestRenewal(s)">
-                            Process Renewal
-                        </button>
-                    </td>
-                </tr>
-            </tbody>
-
-        </table>
-        <div class="paginator-footer-container">
-            <mat-paginator [length]="expiredSuppliers.length" [pageSize]="5" [disabled]="false"
-                aria-label="Select page of suppliers" (page)="onPageChange($event)">
-            </mat-paginator>
-        </div>
-
-
-    </div>
+    <mat-paginator
+      [length]="expiredSuppliers.length"
+      [pageSize]="pageSize"
+      [pageIndex]="currentPage"
+      [pageSizeOptions]="[5, 10, 20]"
+      aria-label="Select page of suppliers"
+      (page)="onPageChange($event)">
+    </mat-paginator>
+  </mat-card>
 </div>

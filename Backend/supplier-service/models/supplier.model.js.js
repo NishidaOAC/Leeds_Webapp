@@ -56,7 +56,6 @@ const Supplier = sequelize.define('Supplier', {
     allowNull: false,
     defaultValue: 'SALES'
   },
-  // Add this field right underneath your certifications field
   additionalDocuments: {
     type: DataTypes.JSON,
     allowNull: true,

@@ -3,7 +3,7 @@ const { getSignedUrl } = require('@aws-sdk/s3-request-presigner');
 require('dotenv').config();
 
 const s3Client = new S3Client({
-    region: process.env.AWS_REGION, // Ensure this variable is correctly loaded
+    region: process.env.AWS_REGION, 
     credentials: {
         accessKeyId: process.env.AWS_ACCESS_KEY,
         secretAccessKey: process.env.AWS_SECRET_KEY

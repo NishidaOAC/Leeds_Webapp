@@ -31,7 +31,7 @@ OnboardingStatus.init({
     autoIncrement: true 
   },
   code: { 
-    // Remove 'unique: true' from here to stop the SQL syntax error
+   
     type: DataTypes.ENUM('LONG_TERM', 'ONE_TIME', 'CONDITIONAL'), 
     allowNull: false 
   },

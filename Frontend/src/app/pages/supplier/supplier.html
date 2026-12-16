@@ -1,374 +1,441 @@
-<div class="onboarding-wrapper">
-  <header class="onboarding-header-erp">
-    <div class="header-content">
-      <div class="brand-section">
-        <h1>Supplier Onboarding</h1>
-        <span class="divider">|</span>
-        <span class="portal-tag">Compliance Module</span>
-      </div>
-
-      <div class="stepper-erp">
-        <div class="step" [class.active]="step >= 1" [class.completed]="step > 1">
-          <div class="node">1</div>
-          <span>Profile</span>
-        </div>
-        <div class="step-line" [class.active]="step >= 2"></div>
-        <div class="step" [class.active]="step >= 2" [class.completed]="step > 2">
-          <div class="node">2</div>
-          <span>Compliance</span>
-        </div>
-        <div class="step-line" [class.active]="step >= 3"></div>
-        <div class="step" [class.active]="step >= 3">
-          <div class="node">3</div>
-          <span>Review</span>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <main class="form-container shadow-xl">
-    <div *ngIf="step === 1" class="step-fade-in">
-      <h2 class="section-title">Supplier Identity</h2>
-      <div class="input-grid">
-        <div class="glass-input">
-          <label>Supplier Legal Name</label>
-          <input type="text" [(ngModel)]="form.name" placeholder="Enter Registered Name">
-        </div>
-        <div class="glass-input">
-          <label>Supplier Email</label>
-          <input type="email" [(ngModel)]="form.email" placeholder="Enter Email Address">
-        </div>
-      </div>
-
-      <div class="quality-gate">
-        <p class="gate-label">Quality Assessment Selection</p>
-        <div class="selector-cards">
-          <div class="card" [class.selected]="form.hasCert" (click)="setQualityStatus(true)">
-            <i class="bi bi-award"></i>
-            <div class="text">
-              <strong>Certified Supplier</strong>
-              <small></small>
-            </div>
-          </div>
-          <div class="card" [class.selected]="!form.hasCert" (click)="setQualityStatus(false)">
-            <i class="bi bi-exclamation-triangle"></i>
-            <div class="text">
-              <strong>Non-Certified Supplier</strong>
-              <small></small>
-            </div>
-          </div>
-        </div>
-      </div>
+<div class="onboarding-page">
+  <!-- Header & Step Indicator -->
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Supplier Onboarding</h2>
+      <p class="page-subtitle">Compliance &amp; Vendor Registration</p>
     </div>
 
-    <div *ngIf="step === 2" class="step-fade-in">
-      <div class="status-banner" [attr.data-type]="getSelectedStatusCode()">
-        <i class="bi" [ngClass]="form.hasCert ? 'bi-check-circle-fill' : 'bi-exclamation-triangle-fill'"></i>
-        <span>Approval Type: <strong>{{ getSelectedStatusLabel() }}</strong></span>
+    <div class="stepper">
+      <div class="step-item" [class.active]="step === 1" [class.completed]="step > 1">
+        <span class="step-badge">1</span>
+        <span class="step-label">Profile</span>
       </div>
-
-      <div class="form-check form-switch rare-case-box mt-3" *ngIf="!form.hasCert">
-        <input class="form-check-input" type="checkbox" id="condSwitch" [(ngModel)]="isRareCase"
-          (change)="syncStatusLogic()">
-        <label class="form-check-label" for="condSwitch">
-          <strong>Rare Case: No Supplier Audit Form</strong>
-          <small>Bypass standard audit per internal policy</small>
-        </label>
+      <div class="step-divider" [class.active]="step >= 2"></div>
+      <div class="step-item" [class.active]="step === 2" [class.completed]="step > 2">
+        <span class="step-badge">2</span>
+        <span class="step-label">Compliance</span>
       </div>
+      <div class="step-divider" [class.active]="step >= 3"></div>
+      <div class="step-item" [class.active]="step === 3">
+        <span class="step-badge">3</span>
+        <span class="step-label">Review</span>
+      </div>
+    </div>
+  </div>
 
-      <div class="info-horizontal-grid">
-        <div class="glass-input">
-          <label><i class="bi bi-calendar-event"></i> Expiry Date</label>
-          <input type="date" [(ngModel)]="form.expiryDate">
+  <!-- Main Card -->
+  <mat-card class="onboarding-card">
+    <mat-card-content>
+
+      <!-- ===================== STEP 1 ===================== -->
+      @if (step === 1) {
+      <div class="step-section">
+        <h3 class="section-heading">Supplier Identity</h3>
+
+        <div class="form-grid-2">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Supplier Legal Name</mat-label>
+            <input matInput type="text" [(ngModel)]="form.name" placeholder="Enter Registered Name" required>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Supplier Email</mat-label>
+            <input matInput type="email" [(ngModel)]="form.email" placeholder="Enter Email Address" required>
+          </mat-form-field>
         </div>
 
-        <div class="glass-input" *ngIf="!form.hasCert">
-          <label><i class="bi bi-hash"></i> Target PO Number</label>
-          <input type="text" [(ngModel)]="form.poNumber" placeholder="Enter PO #">
-        </div>
-
-        <div class="glass-input" *ngIf="!form.hasCert">
-          <label><i class="bi bi-calendar-check"></i> PO Issue Date</label>
-          <input type="date" [(ngModel)]="form.poDate">
-        </div>
-      </div>
-
-      <br>
-
-      <div class="upload-grid mt-4">
-        <div class="upload-card" [class.done]="form.evaluationFile || form.currentEvaluationName">
-          <div class="icon"><i class="bi bi-file-earmark-pdf"></i></div>
-          <div class="info">
-            <strong>Supplier Audit Form</strong>
-            <small *ngIf="form.currentEvaluationName">Current: {{ form.currentEvaluationName }}</small>
-            <small *ngIf="form.evaluationFile">{{ form.evaluationFile.name }}</small>
-          </div>
-          <input type="file" (change)="upload($event, 'EVAL')" id="evalFile" hidden>
-          <label for="evalFile" class="btn-action">Upload</label>
-        </div>
-      </div>
-      <br>
-
-      <div class="certification-area mt-4" *ngIf="form.hasCert">
-        <h3 class="section-subtitle mb-3">Aviation & Quality Certifications</h3>
-
-        <div *ngFor="let cert of form.additionalCerts; let i = index" class="cert-row animate-slide">
-          <div class="cert-type-sector">
-            <select class="form-select-clean" [(ngModel)]="cert.name">
-              <option value="" disabled selected>Select Type</option>
-              <option *ngFor="let opt of CERT_OPTIONS" [value]="opt">{{opt}}</option>
-            </select>
-          </div>
-
-          <div class="cert-file-sector">
-            <div *ngIf="cert.file || cert.currentFileName" class="file-display">
-              <i class="bi bi-file-earmark-check-fill text-success"></i>
-              <span class="file-name-text" [title]="cert.file ? cert.file.name : cert.currentFileName">
-                {{ cert.file ? cert.file.name : cert.currentFileName }}
-              </span>
-            </div>
-            <span *ngIf="!cert.file && !cert.currentFileName" class="text-pending">Pending upload...</span>
-          </div>
-
-          <div class="cert-action-sector">
-            <ng-container *ngIf="!cert.file && !cert.currentFileName">
-              <input type="file" (change)="uploadCert($event, i)" [id]="'certFile' + i" hidden>
-              <label [for]="'certFile' + i" class="btn-action upload">Upload</label>
-            </ng-container>
-
-            <button type="button" class="btn-action clear" (click)="clearCertFile(i)"
-              *ngIf="cert.file || cert.currentFileName">
-              Clear
+        <div class="assessment-section">
+          <label class="field-group-label">Quality Assessment Selection</label>
+          <div class="option-grid">
+            <button type="button" class="option-tile" [class.selected]="form.hasCert" (click)="setQualityStatus(true)">
+              <mat-icon>verified</mat-icon>
+              <div class="option-text">
+                <strong>Certified Supplier</strong>
+                <span>Long-term approval with quality certifications</span>
+              </div>
             </button>
 
-            <button type="button" class="btn-action remove" (click)="removeCert(i)"
-              *ngIf="form.additionalCerts.length > 1">
+            <button type="button" class="option-tile" [class.selected]="!form.hasCert" (click)="setQualityStatus(false)">
+              <mat-icon>assignment_late</mat-icon>
+              <div class="option-text">
+                <strong>Non-Certified Supplier</strong>
+                <span>One-time or conditional approval path</span>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+      }
+
+      <!-- ===================== STEP 2 ===================== -->
+      @if (step === 2) {
+      <div class="step-section">
+        <div class="status-strip" [attr.data-type]="getSelectedStatusCode()">
+          <mat-icon>{{ form.hasCert ? 'check_circle' : 'info' }}</mat-icon>
+          <span>Approval Type: <strong>{{ getSelectedStatusLabel() }}</strong></span>
+        </div>
+
+        @if (!form.hasCert) {
+        <div class="toggle-box">
+          <mat-slide-toggle color="primary" [(ngModel)]="isRareCase" (change)="syncStatusLogic()">
+            <div class="toggle-label">
+              <strong>
+                Supplier Audit Form
+                @if (!isRareCase) { <span class="required-star">*</span> }
+              </strong>
+              <small>Bypass standard audit per internal policy</small>
+            </div>
+          </mat-slide-toggle>
+        </div>
+        }
+
+        <div class="form-grid-3">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Expiry Date</mat-label>
+            <input matInput type="date" [(ngModel)]="form.expiryDate" required>
+          </mat-form-field>
+
+          @if (!form.hasCert) {
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Target PO Number</mat-label>
+            <input matInput type="text" [(ngModel)]="form.poNumber" placeholder="Enter PO #">
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>PO Issue Date</mat-label>
+            <input matInput type="date" [(ngModel)]="form.poDate">
+          </mat-form-field>
+          }
+        </div>
+
+        <!-- Supplier Audit Form Upload -->
+        <div class="upload-row" [class.uploaded]="form.evaluationFile || form.currentEvaluationName">
+          <div class="upload-info">
+            <mat-icon>{{ (form.evaluationFile || form.currentEvaluationName) ? 'task' : 'upload_file' }}</mat-icon>
+            <div>
+              <div class="upload-title">Supplier Audit Form</div>
+              <div class="upload-filename">
+                @if (form.evaluationFile) {
+                  {{ form.evaluationFile.name }}
+                } @else if (form.currentEvaluationName) {
+                  Current: {{ form.currentEvaluationName }}
+                } @else {
+                  No file selected
+                }
+              </div>
+            </div>
+          </div>
+
+          <div class="upload-actions">
+            <input #evalInput type="file" (change)="upload($event, 'EVAL')" id="evalFile" hidden>
+            <label for="evalFile" mat-stroked-button color="primary" class="file-btn">
+              {{ (form.evaluationFile || form.currentEvaluationName) ? 'Replace' : 'Upload' }}
+            </label>
+            @if (form.evaluationFile || form.currentEvaluationName) {
+            <button type="button" mat-button color="warn" (click)="clearEvaluation(evalInput)">
               Delete
             </button>
+            }
           </div>
         </div>
 
-        <button type="button" class="btn-add-slot" (click)="addCertSlot()">
-          <i class="bi bi-plus-circle"></i> Add Certification
-        </button>
-      </div>
+        <!-- Certifications (Certified suppliers) -->
+        @if (form.hasCert) {
+        <div class="sub-section">
+          <h4 class="sub-heading">Aviation &amp; Quality Certifications</h4>
 
-      <div class="support-docs-section mt-4 animate-slide" *ngIf="!form.hasCert">
-        <h3 class="section-subtitle mb-3">Additional Support Documents</h3>
+          @for (cert of form.additionalCerts; track $index; let i = $index) {
+          <div class="doc-item-row">
+            <mat-form-field appearance="outline" class="cert-select-field hide-hint">
+              <mat-label>Certification Type</mat-label>
+              <mat-select [(ngModel)]="cert.name">
+                @for (opt of CERT_OPTIONS; track opt) {
+                <mat-option [value]="opt">{{ opt }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
 
-        <div *ngFor="let doc of form.supportDocs; let i = index" class="cert-row mb-2">
-          <div class="cert-type-sector">
-            <input type="text" class="form-control-clean" [(ngModel)]="doc.description"
-              placeholder="e.g., One-time approval Letter">
-          </div>
-
-          <div class="cert-file-sector">
-            <div *ngIf="doc.file || doc.currentFileName" class="file-display">
-              <i class="bi bi-file-earmark-check-fill text-info"></i>
-              <span class="file-name-text" [title]="doc.file ? doc.file.name : doc.currentFileName">
-                {{ doc.file ? doc.file.name : doc.currentFileName }}
+            <div class="doc-file-status">
+              @if (cert.file || cert.currentFileName) {
+              <span class="file-ready">
+                <mat-icon>check_circle</mat-icon>
+                <span class="file-name-text" [title]="cert.file ? cert.file.name : cert.currentFileName">
+                  {{ cert.file ? cert.file.name : cert.currentFileName }}
+                </span>
               </span>
+              } @else {
+              <span class="file-pending">Pending upload...</span>
+              }
             </div>
-            <span *ngIf="!doc.file && !doc.currentFileName" class="text-pending">Pending upload...</span>
-          </div>
 
-          <div class="cert-action-sector">
-            <ng-container *ngIf="!doc.file && !doc.currentFileName">
+            <div class="doc-row-actions">
+              @if (!cert.file && !cert.currentFileName) {
+              <input type="file" (change)="uploadCert($event, i)" [id]="'certFile' + i" hidden>
+              <label [for]="'certFile' + i" mat-stroked-button color="primary" class="file-btn">Upload</label>
+              } @else {
+              <button type="button" mat-button (click)="clearCertFile(i)">Clear</button>
+              }
+
+              @if (form.additionalCerts.length > 1) {
+              <button type="button" mat-icon-button color="warn" matTooltip="Delete" (click)="removeCert(i)">
+                <mat-icon>delete</mat-icon>
+              </button>
+              }
+            </div>
+          </div>
+          }
+
+          <button type="button" mat-stroked-button color="primary" class="add-row-btn" (click)="addCertSlot()">
+            <mat-icon>add</mat-icon> Add Certification
+          </button>
+        </div>
+        }
+
+        <!-- Support documents (Non-certified suppliers) -->
+        @if (!form.hasCert) {
+        <div class="sub-section">
+          <h4 class="sub-heading">Additional Support Documents</h4>
+
+          @for (doc of form.supportDocs; track $index; let i = $index) {
+          <div class="doc-item-row">
+            <mat-form-field appearance="outline" class="cert-select-field hide-hint">
+              <mat-label>Document Description</mat-label>
+              <input matInput type="text" [(ngModel)]="doc.description" placeholder="e.g., One-time approval Letter">
+            </mat-form-field>
+
+            <div class="doc-file-status">
+              @if (doc.file || doc.currentFileName) {
+              <span class="file-ready">
+                <mat-icon>check_circle</mat-icon>
+                <span class="file-name-text" [title]="doc.file ? doc.file.name : doc.currentFileName">
+                  {{ doc.file ? doc.file.name : doc.currentFileName }}
+                </span>
+              </span>
+              } @else {
+              <span class="file-pending">Pending upload...</span>
+              }
+            </div>
+
+            <div class="doc-row-actions">
+              @if (!doc.file && !doc.currentFileName) {
               <input type="file" (change)="uploadSupportDoc($event, i)" [id]="'supportDocFile' + i" hidden>
-              <label [for]="'supportDocFile' + i" class="btn-action upload">UPLOAD</label>
-            </ng-container>
+              <label [for]="'supportDocFile' + i" mat-stroked-button color="primary" class="file-btn">Upload</label>
+              } @else {
+              <button type="button" mat-button (click)="clearSupportDocFile(i)">Clear</button>
+              }
 
-            <button type="button" class="btn-action clear" (click)="clearSupportDocFile(i)"
-              *ngIf="doc.file || doc.currentFileName">
-              CLEAR
-            </button>
-
-            <button type="button" class="btn-action remove" (click)="removeSupportDoc(i)">
-              DELETE
-            </button>
+              <button type="button" mat-icon-button color="warn" matTooltip="Delete" (click)="removeSupportDoc(i)">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
           </div>
+          }
+
+          <button type="button" mat-stroked-button color="primary" class="add-row-btn" (click)="addSupportDocSlot()">
+            <mat-icon>add</mat-icon> Add Support Document
+          </button>
         </div>
 
-        <button type="button" class="btn-add-slot" (click)="addSupportDocSlot()">
-          <i class="bi bi-plus-circle"></i> Add Support Document
-        </button>
-      </div>
+        <!-- Trade references (Non-certified suppliers) -->
+        <div class="sub-section">
+          <h4 class="sub-heading">Trade References <span class="required-star">*</span></h4>
 
+          <div class="table-responsive">
+            <table class="simple-table">
+              <thead>
+                <tr>
+                  <th>Company Name</th>
+                  <th>Contact Email</th>
+                  <th>Phone</th>
+                  <th>Responses</th>
+                  <th class="text-end">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (ref of form.tradeReferences; track $index; let i = $index) {
+                <tr>
+                  <td>
+                    <input type="text" class="table-input" [(ngModel)]="ref.companyName" placeholder="Company Name">
+                  </td>
+                  <td>
+                    <input type="email" class="table-input" [(ngModel)]="ref.email" placeholder="Contact Email">
+                  </td>
+                  <td>
+                    <input type="text" class="table-input" [(ngModel)]="ref.phone" placeholder="Phone Number">
+                  </td>
+                  <td>
+                    <input type="text" class="table-input" [(ngModel)]="ref.response" placeholder="Response Details">
+                  </td>
+                  <td class="text-end">
+                    @if (form.tradeReferences.length > 1) {
+                    <button type="button" mat-icon-button color="warn" matTooltip="Remove" (click)="removeTradeReference(i)">
+                      <mat-icon>delete</mat-icon>
+                    </button>
+                    }
+                  </td>
+                </tr>
+                }
+              </tbody>
+            </table>
+          </div>
 
-      <div class="trade-references-section mt-4 animate-slide" *ngIf="!form.hasCert">
-        <h3 class="section-subtitle">Trade References <span class="text-danger">*</span></h3>
-
-        <div class="table-responsive">
-          <table class="table table-borderless custom-trade-table">
-            <thead>
-              <tr>
-                <th>Company Name</th>
-                <th>Contact Email</th>
-                <th>Phone</th>
-                <th>Responses</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let ref of form.tradeReferences; let i = index">
-
-                <td><input type="text" class="form-control" [(ngModel)]="ref.companyName"
-                    placeholder="Enter Company Name"></td>
-                <td><input type="email" class="form-control" [(ngModel)]="ref.email" placeholder="Enter Contact Email">
-                </td>
-                <td><input type="text" class="form-control" [(ngModel)]="ref.phone" placeholder="Enter Phone Number">
-                </td>
-                <td><input type="text" class="form-control" [(ngModel)]="ref.response"
-                    placeholder="Enter Response Details"></td>
-                <td>
-                  <button *ngIf="form.tradeReferences.length > 1" (click)="removeTradeReference(i)"
-                    class="btn btn-sm btn-outline-danger">
-                    <i class="bi bi-trash"></i>
-                  </button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+          @if (form.tradeReferences.length < 4) {
+          <button type="button" mat-stroked-button color="primary" class="add-row-btn" (click)="addTradeReference()">
+            <mat-icon>add</mat-icon> Add Trade Reference
+          </button>
+          }
         </div>
-
-        <button type="button" class="btn-add-slot" (click)="addTradeReference()"
-          *ngIf="form.tradeReferences.length < 4">
-          <i class="bi bi-plus-circle"></i> Add Trade Reference
-        </button>
+        }
       </div>
-    </div>
+      }
 
-    <div *ngIf="step === 3" class="step-fade-in">
-      <div class="review-container">
-        <div class="review-header mb-4">
-          <h2 class="section-title">Final Review</h2>
+      <!-- ===================== STEP 3 ===================== -->
+      @if (step === 3) {
+      <div class="step-section">
+        <div class="review-intro">
+          <h3 class="section-heading">Final Review</h3>
           <p class="section-hint">Please verify all information before submitting the onboarding request.</p>
         </div>
 
         <div class="review-grid">
-          <div class="review-card shadow-sm">
-            <div class="card-head">
-              <i class="bi bi-person-badge"></i>
+          <div class="review-box">
+            <div class="review-box-header">
+              <mat-icon>business</mat-icon>
               <span>Supplier Identity</span>
             </div>
-            <div class="card-body">
-              <div class="review-item">
+            <div class="review-box-body">
+              <div class="review-field">
                 <label>Legal Name</label>
                 <p>{{ form.name || 'Not Provided' }}</p>
               </div>
-              <div class="review-item">
+              <div class="review-field">
                 <label>Contact Email</label>
                 <p>{{ form.email || 'Not Provided' }}</p>
               </div>
             </div>
           </div>
 
-          <div class="review-card shadow-sm">
-            <div class="card-head">
-              <i class="bi bi-shield-check"></i>
+          <div class="review-box">
+            <div class="review-box-header">
+              <mat-icon>verified_user</mat-icon>
               <span>Compliance Path</span>
             </div>
-            <div class="card-body">
-              <div class="review-item">
+            <div class="review-box-body">
+              <div class="review-field">
                 <label>Assessment Type</label>
-                <p class="status-tag" [attr.data-type]="getSelectedStatusCode()">
+                <p class="status-text" [attr.data-type]="getSelectedStatusCode()">
                   {{ getSelectedStatusLabel() }}
                 </p>
               </div>
-              <div class="review-item" *ngIf="form.expiryDate">
+              @if (form.expiryDate) {
+              <div class="review-field">
                 <label>System Expiry</label>
                 <p>{{ form.expiryDate | date:'mediumDate' }}</p>
               </div>
-              <div class="review-item" *ngIf="!form.hasCert && form.poNumber">
+              }
+              @if (!form.hasCert && form.poNumber) {
+              <div class="review-field">
                 <label>Target PO</label>
                 <p>#{{ form.poNumber }} ({{ form.poDate | date:'shortDate' }})</p>
               </div>
+              }
             </div>
           </div>
 
-          <div class="review-card shadow-sm full-width">
-            <div class="card-head">
-              <i class="bi bi-file-earmark-zip"></i>
-              <span>Document & Evidence Checklist</span>
+          <div class="review-box full-span">
+            <div class="review-box-header">
+              <mat-icon>folder_open</mat-icon>
+              <span>Document &amp; Evidence Checklist</span>
             </div>
-            <div class="card-body document-list">
-              <div class="doc-row">
-                <div class="doc-info">
-                  <i class="bi bi-file-earmark-pdf"></i>
-                  <span>Supplier Evaluation Form</span>
-                </div>
-                <div class="doc-status">
-                  <span *ngIf="form.evaluationFile || form.currentEvaluationName" class="badge-success">
-                    <i class="bi bi-check-circle-fill"></i> Ready
-                  </span>
-                  <span *ngIf="!form.evaluationFile && !form.currentEvaluationName" class="badge-warning">
-                    <i class="bi bi-exclamation-circle"></i> Missing
-                  </span>
-                </div>
+            <div class="checklist">
+              <div class="checklist-row">
+                <span class="checklist-label">
+                  <mat-icon>description</mat-icon>
+                  Supplier Evaluation Form
+                </span>
+                @if (form.evaluationFile || form.currentEvaluationName) {
+                <span class="badge-ok">Ready</span>
+                } @else {
+                <span class="badge-warn">Missing</span>
+                }
               </div>
 
-              <div class="doc-row" *ngIf="!form.hasCert && !isRareCase">
-                <div class="doc-info">
-                  <i class="bi bi-people"></i>
-                  <span>Trade References ({{form.tradeReferences.length}} provided)</span>
-                </div>
-                <div class="doc-status">
-                  <span class="badge-success"><i class="bi bi-check-circle-fill"></i> Linked</span>
-                </div>
+              @if (!form.hasCert && !isRareCase) {
+              <div class="checklist-row">
+                <span class="checklist-label">
+                  <mat-icon>groups</mat-icon>
+                  Trade References ({{ form.tradeReferences.length }} provided)
+                </span>
+                <span class="badge-ok">Linked</span>
               </div>
-              <ng-container *ngFor="let cert of form.additionalCerts">
-                <div class="doc-row" *ngIf="cert.name && cert.name.trim() !== ''">
-                  <div class="doc-info">
-                    <i class="bi bi-patch-check"></i>
-                    <span>{{ cert.name }}</span>
-                  </div>
-                  <div class="doc-status">
-                    <span *ngIf="cert.file || cert.currentFileName" class="badge-success">
-                      <i class="bi bi-check-circle-fill"></i> Uploaded
-                    </span>
-                    <span *ngIf="!cert.file && !cert.currentFileName" class="badge-warning">
-                      <i class="bi bi-dash-circle"></i> No File
-                    </span>
-                  </div>
-                </div>
-              </ng-container>
+              }
 
+              @for (cert of form.additionalCerts; track $index) {
+              @if (cert.name && cert.name.trim() !== '') {
+              <div class="checklist-row">
+                <span class="checklist-label">
+                  <mat-icon>workspace_premium</mat-icon>
+                  {{ cert.name }}
+                </span>
+                @if (cert.file || cert.currentFileName) {
+                <span class="badge-ok">Uploaded</span>
+                } @else {
+                <span class="badge-warn">No File</span>
+                }
+              </div>
+              }
+              }
 
-
-              <ng-container *ngFor="let doc of form.supportDocs">
-                <div class="doc-row" *ngIf="doc.description && doc.description.trim() !== ''">
-                  <div class="doc-info">
-                    <i class="bi bi-paperclip"></i>
-                    <span>
-                      Supporting Document - {{ doc.description }}:
-                      {{ doc.file ? doc.file.name : (doc.currentFileName || 'No File Chosen') }}
-                    </span>
-                    <!-- <span> Supporting Document{{ doc.description }}</span> -->
-                  </div>
-                  <div class="doc-status">
-                    <span *ngIf="doc.file || doc.currentFileName" class="badge-success">
-                      <i class="bi bi-check-circle-fill"></i> Uploaded
-                    </span>
-                    <span *ngIf="!doc.file && !doc.currentFileName" class="badge-warning">
-                      <i class="bi bi-dash-circle"></i> No File
-                    </span>
-                  </div>
-                </div>
-              </ng-container>
-
+              @for (doc of form.supportDocs; track $index) {
+              @if (doc.description && doc.description.trim() !== '') {
+              <div class="checklist-row">
+                <span class="checklist-label">
+                  <mat-icon>attach_file</mat-icon>
+                  Supporting Document - {{ doc.description }}:
+                  {{ doc.file ? doc.file.name : (doc.currentFileName || 'No File Chosen') }}
+                </span>
+                @if (doc.file || doc.currentFileName) {
+                <span class="badge-ok">Uploaded</span>
+                } @else {
+                <span class="badge-warn">No File</span>
+                }
+              </div>
+              }
+              }
             </div>
           </div>
         </div>
       </div>
-    </div>
+      }
 
-    <footer class="form-footer">
-      <button class="btn-back" (click)="prev()" *ngIf="step > 1">Back</button>
-      <button class="btn-next ms-auto" (click)="next()" *ngIf="step === 1" [disabled]="!isStep1Valid">Continue</button>
-      <button class="btn-next ms-auto" (click)="next()" *ngIf="step === 2" [disabled]="!isStep2Valid">Review</button>
-      <button class="btn-submit ms-auto" (click)="submit()" *ngIf="step === 3" [disabled]="loading || !isStep2Valid">
-        {{ loading ? 'Processing...' : 'Submit Request' }}
-      </button>
-    </footer>
-  </main>
+      <mat-divider class="footer-divider"></mat-divider>
+
+      <!-- ===================== FOOTER ===================== -->
+      <div class="form-actions">
+        @if (step > 1) {
+        <button type="button" mat-stroked-button (click)="prev()">Back</button>
+        } @else {
+        <span></span>
+        }
+
+        @if (step === 1) {
+        <button type="button" mat-flat-button color="primary" (click)="next()" [disabled]="!isStep1Valid">
+          Continue
+        </button>
+        }
+        @if (step === 2) {
+        <button type="button" mat-flat-button color="primary" (click)="next()" [disabled]="!isStep2Valid">
+          Review
+        </button>
+        }
+        @if (step === 3) {
+        <button type="button" mat-flat-button color="primary" (click)="submit()" [disabled]="loading || !isStep2Valid">
+          {{ loading ? 'Processing...' : 'Submit Request' }}
+        </button>
+        }
+      </div>
+
+    </mat-card-content>
+  </mat-card>
 </div>

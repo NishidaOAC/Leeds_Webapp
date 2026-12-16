@@ -9,20 +9,18 @@ export const navItems: NavItem[] = [
     // 🟢 Quality allowed
     roles: ['Admin', 'QualityAdmin', 'Manager', 'user', 'SalesExecutive', 'KAM', 'Accountant'] 
   },
-  {
-    displayName: 'Onboard Supplier',
-    iconName: 'person_add',
-    route: '/dashboard/supplier',
-    // 🟢 Quality allowed
-    roles: ['QualityAdmin']
-  },
-  {
-    displayName: 'Supplier Directory',
-    iconName: 'folder_shared',
-    route: '/dashboard/supplier/supplierlist',
-    // 🟢 Quality allowed
-    roles: ['QualityAdmin', 'Admin', 'Manager', 'SalesExecutive', 'KAM']
-  },
+{
+  displayName: 'Onboard Supplier',
+  iconName: 'add_business',
+  route: '/dashboard/supplier',
+  roles: ['QualityAdmin', 'Quality Super Administrator']
+},
+{
+  displayName: 'Supplier Directory',
+  iconName: 'storefront',
+  route: '/dashboard/supplier/supplierlist',
+  roles: ['QualityAdmin', 'Quality Super Administrator', 'Admin', 'Manager', 'SalesExecutive', 'KAM']
+},
   {
     displayName: 'New Payment',
     iconName: 'add_card',

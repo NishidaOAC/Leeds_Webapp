@@ -96,18 +96,7 @@ exports.dashboardCreditCard = async (req, res) => {
   try {
     const status = req.query.status;
     const loggedInUserId = req.user.id;
-    const where = { paymentMode: 'CreditCard',
-      [Op.or]: [
-        { kamId: loggedInUserId },
-        { amId: loggedInUserId },
-        { salesPersonId: loggedInUserId },
-        { accountantId: loggedInUserId }
-      ]
-     };
-
-    if (status && status !== 'undefined') {
-      where.status = status;
-    }
+    const where = { paymentMode: 'CreditCard' };
 
     // Get role information from auth service
     const userDetails = await findUsersByIds([req.user.id], req.headers.authorization);
@@ -119,9 +108,18 @@ exports.dashboardCreditCard = async (req, res) => {
       return res.json({ count: 0, items: [] });
     }
 
-    const isAdmin = currentUser.roleName === 'Administrator' || currentUser.roleName === 'Super Administrator';
-
+    const roleName = String(currentUser.roleName || currentUser.power || '').toLowerCase();
+    const isAdmin = roleName.includes('administrator') || roleName.includes('super admin');
     if (!isAdmin) {
+      where[Op.or] = [
+        { kamId: loggedInUserId },
+        { amId: loggedInUserId },
+        { salesPersonId: loggedInUserId },
+        { accountantId: loggedInUserId }
+      ];
+    }
+
+    if (status && status !== 'undefined') where.status = status;
 
     let limit, offset;
     if (
@@ -194,7 +192,6 @@ exports.dashboardCreditCard = async (req, res) => {
     } else {
       res.json(enrichedInvoices);
     }
-    }
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -204,14 +201,24 @@ exports.dashboardWireTransfer = async (req, res) => {
   try {
     const status = req.query.status;
     const loggedInUserId = req.user.id;
-    const where = { paymentMode: 'WireTransfer',
-      [Op.or]: [
+    const where = { paymentMode: 'WireTransfer' };
+
+    const userDetails = await findUsersByIds([loggedInUserId], req.headers.authorization);
+    const currentUser = userDetails[loggedInUserId];
+    if (!currentUser || !currentUser.isActive) {
+      return res.json({ count: 0, items: [] });
+    }
+
+    const roleName = String(currentUser.roleName || currentUser.power || '').toLowerCase();
+    const isAdmin = roleName.includes('administrator') || roleName.includes('super admin');
+    if (!isAdmin) {
+      where[Op.or] = [
         { kamId: loggedInUserId },
         { amId: loggedInUserId },
         { salesPersonId: loggedInUserId },
         { accountantId: loggedInUserId }
-      ]
-     };
+      ];
+    }
 
     if (status && status !== 'undefined') {
       where.status = status;

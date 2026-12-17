@@ -127,8 +127,6 @@ export class AuthService {
 
   getRole(): string {
     const tokenUser = this.getUser();
-    console.log(tokenUser);
-    
     if (tokenUser?.role) {
       return tokenUser?.role.power;
     }

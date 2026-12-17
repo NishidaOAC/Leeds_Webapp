@@ -60,8 +60,8 @@
                       <div class="entity-icon-wrap" [class.neutral]="!item.customers?.companyName">
                         <mat-icon>{{ item.customers?.companyName ? 'business' : 'inventory_2' }}</mat-icon>
                       </div>
-                      <span class="entity-name" [matTooltip]="item.customers?.companyName ?? 'To Stock'">
-                        {{ item.customers?.companyName ?? 'To Stock' }}
+                      <span class="entity-name" [matTooltip]="item.customers?.companyName || 'To Stock'">
+                        {{ item.customers?.companyName || 'To Stock' }}
                       </span>
                     </div>
                   </td>
@@ -198,8 +198,8 @@
                       <div class="entity-icon-wrap" [class.neutral]="!item.customers?.companyName">
                         <mat-icon>{{ item.customers?.companyName ? 'business' : 'inventory_2' }}</mat-icon>
                       </div>
-                      <span class="entity-name" [matTooltip]="item.customers?.companyName ?? 'To Stock'">
-                        {{ item.customers?.companyName ?? 'To Stock' }}
+                      <span class="entity-name" [matTooltip]="item.customers?.companyName || 'To Stock'">
+                        {{ item.customers.companyName || 'To Stock' }}
                       </span>
                     </div>
                   </td>

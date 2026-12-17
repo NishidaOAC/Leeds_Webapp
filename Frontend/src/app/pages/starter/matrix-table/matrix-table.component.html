@@ -1,195 +1,281 @@
-<body>
-    @if(invoices && wtInvoices){
-        <div class="dashboard-container">
-            <!-- WIRE TRANSFER Section -->
-            @if (wtInvoices.length) {
-                <div class="matrix-section wire-transfer-section">
-                    <div class="section-header">
-                        <h3><i class="material-icons">swap_horiz</i> WIRE TRANSFER</h3>
-                        <span class="badge">{{wtInvoices.length}} entries</span>
-                    </div>
-                    
-                    <div class="scrollable-table">
-                        <table class="matrix-table">
-                            <thead>
-                                <tr>
-                                    <th>Entry #</th>
-                                    <th>Customer</th>
-                                    <th>Attempt</th>
-                                    <th>SP</th>
-                                    <th>KAM</th>
-                                    <th>AM</th>
-                                    <th>Slip</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @for (item of wtInvoices; track $index) {
-                                    <tr class="matrix-row">
-                                        <td class="entry-cell">
-                                            <a class="invoice-link"  
-                                            (click)="$event.preventDefault(); openInvoice(item.id)">
-                                                <i class="material-icons">receipt</i>
-                                                {{ item.piNo }}
-                                            </a>
-                                        </td>
-                                        <td class="customer-cell">
-                                            <span class="customer-name">
-                                                {{ item.customers?.companyName ?? 'To Stock' }}
-                                            </span>
-                                        </td>
-                                        <td class="attempt-cell">
-                                            <span class="attempt-badge">{{ item.count }}</span>
-                                        </td>
-                                        
-                                        @if (isGenerated(item, 'GENERATED')) {
-                                            <td class="status-cell check-cell">
-                                                <span class="check-icon">✓</span>
-                                            </td>
-                                        } @else { 
-                                            <td class="status-cell empty-cell">-</td> 
-                                        }
-                
-                                        @if (isGenerated(item, 'KAM REJECTED') && item.status === 'KAM REJECTED') {
-                                            <td class="status-cell cross-cell">
-                                                <span class="cross-icon">✗</span>
-                                            </td>
-                                        } @else if (isGenerated(item, 'KAM VERIFIED')) {
-                                            <td class="status-cell check-cell">
-                                                <span class="check-icon">✓</span>
-                                            </td>
-                                        } @else {
-                                            <td class="status-cell empty-cell">-</td>
-                                        }
-                    
-                                        @if (isGenerated(item, 'AM REJECTED') && item.status === 'AM REJECTED') {
-                                            <td class="status-cell cross-cell">
-                                                <span class="cross-icon">✗</span>
-                                            </td>
-                                        } @else if (isGenerated(item, 'AM VERIFIED')) {
-                                            <td class="status-cell check-cell">
-                                                <span class="check-icon">✓</span>
-                                            </td>
-                                        } @else { 
-                                            <td class="status-cell empty-cell">-</td> 
-                                        }
-                    
-                                        @if (isGenerated(item, 'BANK SLIP ISSUED')) {
-                                            <td class="status-cell check-cell">
-                                                <span class="check-icon">✓</span>
-                                            </td>
-                                        } @else { 
-                                            <td class="status-cell empty-cell">-</td> 
-                                        }
-                                    </tr>
-                                }
-                            </tbody>
-                        </table>
-                    </div>
-                    
-                    <div class="pagination-container">
-                        <mat-paginator [length]="wtTotalItems" 
-                                    [pageSize]="wtPageSize" 
-                                    [pageIndex]="wtCurrentPage - 1"
-                                    (page)="onPageChangedWT($event)" 
-                                    [pageSizeOptions]="[10, 20, 30, 40, 50, 100]"
-                                    class="custom-paginator">
-                        </mat-paginator>
-                    </div>
-                </div>
-            }
+@if (invoices && wtInvoices) {
+  <div class="matrix-dashboard-container">
 
-            <!-- CREDIT CARD Section -->
-            @if (roleName !== 'Accountant' && invoices.length) {
-                <div class="matrix-section credit-card-section">
-                    <div class="section-header">
-                        <h3><i class="material-icons">credit_card</i> CREDIT CARD</h3>
-                        <span class="badge">{{invoices.length}} entries</span>
-                    </div>
-                    
-                    <div class="scrollable-table">
-                        <table class="matrix-table">
-                            <thead>
-                                <tr>
-                                    <th>Entry #</th>
-                                    <th>Customer</th>
-                                    <th>Attempt</th>
-                                    <th>INITIATED</th>
-                                    <th>AM APPROVED</th>
-                                    <th>COMPLETED</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @for (item of invoices; track $index) {
-                                    <tr class="matrix-row">
-                                        <td class="entry-cell">
-                                            <a class="invoice-link" 
-                                            (click)="$event.preventDefault(); openInvoice(item.id)">
-                                                <i class="material-icons">receipt</i>
-                                                {{ item.piNo }}
-                                            </a>
-                                        </td>
-                                        <td class="customer-cell">
-                                            <span class="customer-name">
-                                                {{ item.customers?.companyName ?? 'To Stock' }}
-                                            </span>
-                                        </td>
-                                        <td class="attempt-cell">
-                                            <span class="attempt-badge">{{ item.count }}</span>
-                                        </td>
-                                        
-                                        @if (isGenerated(item, 'INITIATED')) {
-                                            <td class="status-cell check-cell">
-                                                <span class="check-icon">✓</span>
-                                            </td>
-                                        } @else {
-                                            <td class="status-cell empty-cell">-</td>
-                                        }
-                                        
-                                        @if (isGenerated(item, 'AM REJECTED') && (item.status === 'AM REJECTED')) {
-                                            <td class="status-cell cross-cell">
-                                                <span class="cross-icon">✗</span>
-                                            </td>
-                                        } @else if (isGenerated(item, 'AM APPROVED')) {
-                                            <td class="status-cell check-cell">
-                                                <span class="check-icon">✓</span>
-                                            </td>
-                                        } @else {
-                                            <td class="status-cell empty-cell">-</td>
-                                        }
-                
-                                        @if (isGenerated(item, ['CARD PAYMENT SUCCESS'])) {
-                                            <td class="status-cell check-cell">
-                                                <span class="check-icon">✓</span>
-                                            </td>
-                                        } @else { 
-                                            <td class="status-cell empty-cell">-</td> 
-                                        }
-                                    </tr>
-                                }
-                            </tbody>
-                        </table>
-                    </div>
-                    
-                    <div class="pagination-container">
-                        <mat-paginator [length]="totalItems" 
-                                    [pageSize]="pageSize" 
-                                    [pageIndex]="currentPage - 1"
-                                    (page)="onPageChanged($event)" 
-                                    [pageSizeOptions]="[10, 20, 30, 40, 50, 100]"
-                                    class="custom-paginator">
-                        </mat-paginator>
-                    </div>
-                </div>
-            }
+    <!-- WIRE TRANSFER MATRIX -->
+    @if (wtInvoices.length || searchText) {
+      <div class="listing-card compact-card mat-elevation-z2">
+        <div class="table-toolbar compact-toolbar">
+          <div class="toolbar-left">
+            <div class="table-title">
+              <mat-icon class="title-icon">swap_horiz</mat-icon>
+              <h2>Wire Transfer Matrix</h2>
+            </div>
+            <span class="count-pill">{{ wtTotalItems }} Total</span>
+          </div>
 
-            <!-- No Data Message -->
-            @if (!wtInvoices.length && (roleName === 'Accountant' || !invoices.length)) {
-                <div class="no-data-message">
-                    <i class="material-icons">inbox</i>
-                    <h4>No payment data available</h4>
-                    <p>Start by creating a new payment entry</p>
-                </div>
-            }
+          <div class="toolbar-right">
+            <div class="search-box">
+              <mat-icon class="search-icon">search</mat-icon>
+              <input
+                #wtSearchInput
+                type="text"
+                placeholder="Search Entry #, Customer..."
+                [value]="searchText || ''"
+                (keyup)="applyFilter($event)"
+              />
+              @if (searchText) {
+                <button type="button" class="clear-btn" (click)="clearSearch(wtSearchInput)" matTooltip="Clear search">
+                  <mat-icon>close</mat-icon>
+                </button>
+              }
+            </div>
+          </div>
         </div>
+
+        <div class="table-scroll-wrapper compact-scroll">
+          <table class="modern-table compact-table">
+            <thead>
+              <tr>
+                <th scope="col">Entry #</th>
+                <th scope="col">Customer</th>
+                <th scope="col" class="th-center">Attempt</th>
+                <th scope="col" class="th-center">SP</th>
+                <th scope="col" class="th-center">KAM</th>
+                <th scope="col" class="th-center">AM</th>
+                <th scope="col" class="th-center">Slip</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of wtInvoices; track item.id || $index) {
+                <tr class="data-row clickable" (click)="openInvoice(item.id)">
+                  <td>
+                    <span class="entry-no-pill">
+                      <mat-icon class="pill-icon">tag</mat-icon>
+                      <span>{{ item.piNo }}</span>
+                    </span>
+                  </td>
+
+                  <td>
+                    <div class="entity-cell compact-entity">
+                      <div class="entity-icon-wrap" [class.neutral]="!item.customers?.companyName">
+                        <mat-icon>{{ item.customers?.companyName ? 'business' : 'inventory_2' }}</mat-icon>
+                      </div>
+                      <span class="entity-name" [matTooltip]="item.customers?.companyName ?? 'To Stock'">
+                        {{ item.customers?.companyName ?? 'To Stock' }}
+                      </span>
+                    </div>
+                  </td>
+
+                  <td class="td-center">
+                    <span class="attempt-badge">{{ item.count }}</span>
+                  </td>
+
+                  <td class="td-center" [class.cell-pass]="isGenerated(item, 'GENERATED')">
+                    @if (isGenerated(item, 'GENERATED')) {
+                      <span class="matrix-dot pass" matTooltip="Generated">✓</span>
+                    } @else {
+                      <span class="matrix-empty">—</span>
+                    }
+                  </td>
+
+                  <td
+                    class="td-center"
+                    [class.cell-fail]="isGenerated(item, 'KAM REJECTED') && item.status === 'KAM REJECTED'"
+                    [class.cell-pass]="!(isGenerated(item, 'KAM REJECTED') && item.status === 'KAM REJECTED') && isGenerated(item, 'KAM VERIFIED')">
+                    @if (isGenerated(item, 'KAM REJECTED') && item.status === 'KAM REJECTED') {
+                      <span class="matrix-dot fail" matTooltip="KAM Rejected">✗</span>
+                    } @else if (isGenerated(item, 'KAM VERIFIED')) {
+                      <span class="matrix-dot pass" matTooltip="KAM Verified">✓</span>
+                    } @else {
+                      <span class="matrix-empty">—</span>
+                    }
+                  </td>
+
+                  <td
+                    class="td-center"
+                    [class.cell-fail]="isGenerated(item, 'AM REJECTED') && item.status === 'AM REJECTED'"
+                    [class.cell-pass]="!(isGenerated(item, 'AM REJECTED') && item.status === 'AM REJECTED') && isGenerated(item, 'AM VERIFIED')">
+                    @if (isGenerated(item, 'AM REJECTED') && item.status === 'AM REJECTED') {
+                      <span class="matrix-dot fail" matTooltip="AM Rejected">✗</span>
+                    } @else if (isGenerated(item, 'AM VERIFIED')) {
+                      <span class="matrix-dot pass" matTooltip="AM Verified">✓</span>
+                    } @else {
+                      <span class="matrix-empty">—</span>
+                    }
+                  </td>
+
+                  <td class="td-center" [class.cell-pass]="isGenerated(item, 'BANK SLIP ISSUED')">
+                    @if (isGenerated(item, 'BANK SLIP ISSUED')) {
+                      <span class="matrix-dot pass" matTooltip="Bank Slip Issued">✓</span>
+                    } @else {
+                      <span class="matrix-empty">—</span>
+                    }
+                  </td>
+                </tr>
+              }
+
+              @if (wtInvoices.length === 0) {
+                <tr>
+                  <td colspan="7" class="empty-state-cell compact-empty">
+                    <span>No Wire Transfer records match "{{ searchText }}"</span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="table-footer compact-footer">
+          <mat-paginator
+            [length]="wtTotalItems"
+            [pageSize]="wtPageSize"
+            [pageIndex]="wtCurrentPage - 1"
+            (page)="onPageChangedWT($event)"
+            [pageSizeOptions]="[5, 10, 20, 50]"
+            showFirstLastButtons>
+          </mat-paginator>
+        </div>
+      </div>
     }
-</body>
+
+    <!-- CREDIT CARD MATRIX -->
+    @if (roleName !== 'Accountant' && (invoices.length || searchText)) {
+      <div class="listing-card compact-card mat-elevation-z2">
+        <div class="table-toolbar compact-toolbar">
+          <div class="toolbar-left">
+            <div class="table-title">
+              <mat-icon class="title-icon cc-icon">credit_card</mat-icon>
+              <h2>Credit Card Matrix</h2>
+            </div>
+            <span class="count-pill">{{ totalItems }} Total</span>
+          </div>
+
+          @if (!wtInvoices.length && !searchText) {
+            <div class="toolbar-right">
+              <div class="search-box">
+                <mat-icon class="search-icon">search</mat-icon>
+                <input
+                  #ccSearchInput
+                  type="text"
+                  placeholder="Search Entry #, Customer..."
+                  [value]="searchText || ''"
+                  (keyup)="applyFilter($event)"
+                />
+                @if (searchText) {
+                  <button type="button" class="clear-btn" (click)="clearSearch(ccSearchInput)" matTooltip="Clear search">
+                    <mat-icon>close</mat-icon>
+                  </button>
+                }
+              </div>
+            </div>
+          }
+        </div>
+
+        <div class="table-scroll-wrapper compact-scroll">
+          <table class="modern-table compact-table">
+            <thead>
+              <tr>
+                <th scope="col">Entry #</th>
+                <th scope="col">Customer</th>
+                <th scope="col" class="th-center">Attempt</th>
+                <th scope="col" class="th-center">Initiated</th>
+                <th scope="col" class="th-center">AM Approved</th>
+                <th scope="col" class="th-center">Completed</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of invoices; track item.id || $index) {
+                <tr class="data-row clickable" (click)="openInvoice(item.id)">
+                  <td>
+                    <span class="entry-no-pill">
+                      <mat-icon class="pill-icon">tag</mat-icon>
+                      <span>{{ item.piNo }}</span>
+                    </span>
+                  </td>
+
+                  <td>
+                    <div class="entity-cell compact-entity">
+                      <div class="entity-icon-wrap" [class.neutral]="!item.customers?.companyName">
+                        <mat-icon>{{ item.customers?.companyName ? 'business' : 'inventory_2' }}</mat-icon>
+                      </div>
+                      <span class="entity-name" [matTooltip]="item.customers?.companyName ?? 'To Stock'">
+                        {{ item.customers?.companyName ?? 'To Stock' }}
+                      </span>
+                    </div>
+                  </td>
+
+                  <td class="td-center">
+                    <span class="attempt-badge">{{ item.count }}</span>
+                  </td>
+
+                  <td class="td-center" [class.cell-pass]="isGenerated(item, 'INITIATED')">
+                    @if (isGenerated(item, 'INITIATED')) {
+                      <span class="matrix-dot pass" matTooltip="Initiated">✓</span>
+                    } @else {
+                      <span class="matrix-empty">—</span>
+                    }
+                  </td>
+
+                  <td
+                    class="td-center"
+                    [class.cell-fail]="isGenerated(item, 'AM REJECTED') && item.status === 'AM REJECTED'"
+                    [class.cell-pass]="!(isGenerated(item, 'AM REJECTED') && item.status === 'AM REJECTED') && isGenerated(item, 'AM APPROVED')">
+                    @if (isGenerated(item, 'AM REJECTED') && item.status === 'AM REJECTED') {
+                      <span class="matrix-dot fail" matTooltip="AM Rejected">✗</span>
+                    } @else if (isGenerated(item, 'AM APPROVED')) {
+                      <span class="matrix-dot pass" matTooltip="AM Approved">✓</span>
+                    } @else {
+                      <span class="matrix-empty">—</span>
+                    }
+                  </td>
+
+                  <td class="td-center" [class.cell-pass]="isGenerated(item, ['CARD PAYMENT SUCCESS'])">
+                    @if (isGenerated(item, ['CARD PAYMENT SUCCESS'])) {
+                      <span class="matrix-dot pass" matTooltip="Card Payment Success">✓</span>
+                    } @else {
+                      <span class="matrix-empty">—</span>
+                    }
+                  </td>
+                </tr>
+              }
+
+              @if (invoices.length === 0) {
+                <tr>
+                  <td colspan="6" class="empty-state-cell compact-empty">
+                    <span>No Credit Card records match "{{ searchText }}"</span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="table-footer compact-footer">
+          <mat-paginator
+            [length]="totalItems"
+            [pageSize]="pageSize"
+            [pageIndex]="currentPage - 1"
+            (page)="onPageChanged($event)"
+            [pageSizeOptions]="[5, 10, 20, 50]"
+            showFirstLastButtons>
+          </mat-paginator>
+        </div>
+      </div>
+    }
+
+    <!-- GLOBAL EMPTY STATE -->
+    @if (!wtInvoices.length && !searchText && (roleName === 'Accountant' || !invoices.length)) {
+      <div class="listing-card compact-card">
+        <div class="empty-state-cell">
+          <div class="empty-state-content">
+            <div class="empty-icon-circle">
+              <mat-icon>inbox</mat-icon>
+            </div>
+            <h4>No payment data available</h4>
+            <p>Start by creating a new payment entry.</p>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+}

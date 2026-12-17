@@ -21,6 +21,7 @@ import { MatDatepickerModule, MatDateRangeInput } from '@angular/material/datepi
 import { DateAdapter, MAT_DATE_FORMATS, MAT_NATIVE_DATE_FORMATS, NativeDateAdapter } from '@angular/material/core';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatDatepickerInputEvent } from '@angular/material/datepicker';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { InvoiceService } from '../invoice.service';
 import { UsersServices } from '../../users/users.service';
 import { AuthService } from '../../authentication/auth.service';
@@ -35,7 +36,7 @@ import * as ExcelJS from 'exceljs';
   standalone: true,
   imports: [ CommonModule, RouterModule, MatDatepickerModule, ReactiveFormsModule,  MatFormFieldModule, MatCardModule, MatToolbarModule,
     MatIconModule, MatButtonModule, MatSelectModule, MatInputModule, MatProgressBarModule, MatProgressSpinnerModule, SafePipe,
-    MatPaginatorModule, MatDividerModule, MatChipsModule, MatDateRangeInput],
+    MatPaginatorModule, MatDividerModule, MatChipsModule, MatDateRangeInput, MatTooltipModule],
   templateUrl: './approval-report.component.html',
   styleUrl: './approval-report.component.scss',
   providers: [
@@ -152,9 +153,33 @@ export class ApprovalReportComponent {
 
   filterValue: string = '';
   applyFilter(event: Event): void {
-    this.filterValue = (event.target as HTMLInputElement).value.trim()
+    this.filterValue = (event.target as HTMLInputElement).value.trim();
+    this.getByFilter();
+  }
 
-    this.getByFilter()
+  clearSearch(input: HTMLInputElement): void {
+    input.value = '';
+    this.filterValue = '';
+    this.getByFilter();
+  }
+
+  getInitials(name?: string): string {
+    if (!name) return '';
+    const parts = name.trim().split(/\s+/);
+    if (parts.length >= 2) {
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+    return name.slice(0, 2).toUpperCase();
+  }
+
+  getModernStatusClass(status?: string): string {
+    if (!status) return 'status-default';
+    const s = status.toUpperCase();
+    if (s.includes('REJECTED') || s.includes('DECLINED')) return 'status-danger';
+    if (s.includes('APPROVED') || s.includes('SUCCESS') || s.includes('ISSUED')) return 'status-success';
+    if (s.includes('VERIFIED')) return 'status-info';
+    if (s.includes('GENERATED') || s.includes('INITIATED')) return 'status-warning';
+    return 'status-default';
   }
 
   startDate: any;

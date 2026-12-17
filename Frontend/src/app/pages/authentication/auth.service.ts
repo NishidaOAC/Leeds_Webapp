@@ -128,8 +128,10 @@ export class AuthService {
 
   getRole(): string {
     const tokenUser = this.getUser();
-    if (tokenUser?.roleName) {
-      return tokenUser.roleName;
+    console.log(tokenUser);
+    
+    if (tokenUser?.role) {
+      return tokenUser?.role.power;
     }
 
     const storedUser = this.getStoredUser();

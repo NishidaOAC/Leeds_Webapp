@@ -17,27 +17,31 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { CompanyService } from './company.service';
 import { MatTabChangeEvent, MatTabGroup, MatTabsModule } from '@angular/material/tabs';
 import { AddCompanyComponent } from './add-company/add-company.component';
+import { CommonModule } from '@angular/common';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSort } from '@angular/material/sort';
 import { MatChipsModule } from '@angular/material/chips';
 @Component({
   selector: 'app-company',
   standalone: true,
   imports: [
+    CommonModule,
     MatTableModule,
-    MatInputModule ,
+    MatInputModule,
     FormsModule,
     MatButtonModule,
     MatButtonToggleModule,
     MatIconModule,
     MatFormFieldModule,
-    MatInputModule,
     MatProgressSpinnerModule,
     MatMenuModule,
     MatSlideToggleModule,
     MatCardModule,
-    MatPaginatorModule, 
+    MatPaginatorModule,
     MatTabsModule,
-    AddCompanyComponent, MatChipsModule
+    MatTooltipModule,
+    AddCompanyComponent,
+    MatChipsModule
   ],
   templateUrl: './company.component.html',
   styleUrl: './company.component.scss',
@@ -61,9 +65,16 @@ export class CompanyComponent {
   }
 
   applyFilter(event: Event) {
-    this.search = (event.target as HTMLInputElement).value;
-    this.load()
-    // this.dataSource1.filter = filterValue.trim().toLowerCase();
+    this.search = (event.target as HTMLInputElement).value.trim();
+    this.pageIndex = 1;
+    this.load();
+  }
+
+  clearSearch(input: HTMLInputElement): void {
+    input.value = '';
+    this.search = '';
+    this.pageIndex = 1;
+    this.load();
   }
 
   @ViewChild(MatSort) sort!: MatSort;
@@ -74,8 +85,6 @@ export class CompanyComponent {
   search = '';
   isLoading = false;
   ngAfterViewInit() {
-    this.dataSource1.paginator = this.paginator;
-    this.dataSource1.sort = this.sort;
     this.load();
   }
 
@@ -83,11 +92,12 @@ export class CompanyComponent {
     this.isLoading = true;
     this.ps.getCompany(this.search, this.pageIndex, this.pageSize).subscribe({
       next: (res: any) => {
-        this.dataSource1 = res.items;
-        this.totalRecords = res.count;
+        this.companys = res?.items || [];
+        this.dataSource1 = this.companys as any;
+        this.totalRecords = res?.count ?? this.companys.length;
         this.isLoading = false;
       },
-      error: (err) => {
+      error: () => {
         this.isLoading = false;
       }
     });
@@ -125,7 +135,7 @@ export class CompanyComponent {
 
   private snackBar = inject(MatSnackBar);
   deleteCompany(row: any) {
-    if (confirm(`Are you sure you want to delete ${row.name}?`)) {
+    if (confirm(`Are you sure you want to delete ${row.companyName || row.name}?`)) {
       this.ps.deleteCompany(row.id).subscribe({
         next: () => {
           this.load();

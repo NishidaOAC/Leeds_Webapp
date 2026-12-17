@@ -38,13 +38,19 @@ exports.createCustomer = async (req, res) => {
     const transaction = await sequelize.transaction();
     try {
         // 'metadata' is sent as a JSON string via FormData
-        const { name, customerType, metadata } = req.body;
+        const {
+            name, customerType, metadata, customerCode, contactPerson, email, phone, website,
+            addressLine1, addressLine2, city, state, country, postalCode
+        } = req.body;
         const parsedMetadata = metadata ? JSON.parse(metadata) : [];
         const files = req.files; 
 
         // 1. Create Customer
         const newCustomer = await Customer.create(
-            { name, customerType, isActive: true },
+            {
+                name, customerType, customerCode, contactPerson, email, phone, website,
+                addressLine1, addressLine2, city, state, country, postalCode, isActive: true
+            },
             { transaction }
         );
 

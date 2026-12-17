@@ -13,7 +13,7 @@ export const navItems: NavItem[] = [
   displayName: 'Onboard Supplier',
   iconName: 'add_business',
   route: '/dashboard/supplier',
-  roles: ['QualityAdmin', 'Quality Super Administrator']
+  roles: ['QualityAdmin', 'Super Administrator']
 },
 {
   displayName: 'Supplier Directory',

@@ -15,12 +15,26 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { Subscription } from 'rxjs';
 import { MatDialog } from '@angular/material/dialog';
+import { CommonModule } from '@angular/common';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { ResetPasswordComponent } from './reset-password/reset-password.component';
 
 @Component({
   selector: 'app-users-list',
-  imports: [MatCardModule, MatTabsModule, MatProgressSpinnerModule, MatFormFieldModule, MatIconModule, MatTableModule,
-    MatPaginatorModule, AddUser, MatInputModule, MatButtonModule],
+  imports: [
+    CommonModule,
+    MatCardModule,
+    MatTabsModule,
+    MatProgressSpinnerModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatTableModule,
+    MatPaginatorModule,
+    MatTooltipModule,
+    AddUser,
+    MatInputModule,
+    MatButtonModule
+  ],
   templateUrl: './users-list.html',
   styleUrl: './users-list.scss',
   standalone: true
@@ -57,9 +71,25 @@ export class UsersList {
   }
 
   applyFilter(event: Event) {
-    this.search = (event.target as HTMLInputElement).value;
-    this.load()
-    // this.dataSource1.filter = filterValue.trim().toLowerCase();
+    this.search = (event.target as HTMLInputElement).value.trim();
+    this.pageIndex = 1;
+    this.load();
+  }
+
+  clearSearch(input: HTMLInputElement): void {
+    input.value = '';
+    this.search = '';
+    this.pageIndex = 1;
+    this.load();
+  }
+
+  getInitials(name?: string): string {
+    if (!name) return 'U';
+    const parts = name.trim().split(/\s+/);
+    if (parts.length >= 2) {
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+    return name.slice(0, 2).toUpperCase();
   }
 
   @ViewChild(MatSort) sort!: MatSort;
@@ -70,8 +100,6 @@ export class UsersList {
   search = '';
   isLoading = false;
   ngAfterViewInit() {
-    this.dataSource1.paginator = this.paginator;
-    this.dataSource1.sort = this.sort;
     this.load();
   }
 
@@ -79,13 +107,12 @@ export class UsersList {
     this.isLoading = true;
     this.ps.getAllUsers(this.pageIndex, this.pageSize, this.search).subscribe({
       next: (res: any) => {
-        console.log(res);
-        
-        this.dataSource1 = res.items;
-        this.totalRecords = res.count;
+        this.users = res?.items || [];
+        this.dataSource1 = this.users as any;
+        this.totalRecords = res?.count ?? this.users.length;
         this.isLoading = false;
       },
-      error: (err) => {
+      error: () => {
         this.isLoading = false;
       }
     });

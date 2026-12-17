@@ -5,6 +5,7 @@ const UserController = require('../controllers/user.controller');
 const { authenticateToken } = require('../middleware/auth');
 const rateLimit = require('express-rate-limit');
 const { getPublicKey, getJwks } = require('../utils/keyUtils');
+const ssoController = require('../controllers/ssoController');
 
 // Rate limiting for auth endpoints
 const authLimiter = rateLimit({
@@ -33,6 +34,7 @@ router.get('/.well-known/jwks.json', (req, res) => {
 });
 
 // Public routes
+router.post('/sso/redeem', ssoController.redeem);
 router.post('/register', AuthController.register);
 router.post('/login', (req, res, next) => {
   next();

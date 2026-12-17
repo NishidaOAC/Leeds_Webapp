@@ -1,191 +1,183 @@
-<mat-card class="cardWithShadow users-card">
-  <mat-card-content>
-    <div class="card-header">
-      <div class="header-content">
-        <div class="title-section">
-          <mat-icon class="title-icon">people</mat-icon>
-          <mat-card-title class="title-text">Users</mat-card-title>
+<mat-tab-group (selectedTabChange)="onTabChange($event)" class="horizontal-tabs">
+  <mat-tab label="User List">
+    <div class="listing-page-container">
+      <div class="listing-card mat-elevation-z2">
+        <!-- Table Header Toolbar -->
+        <div class="table-toolbar">
+          <div class="toolbar-left">
+            <div class="table-title">
+              <mat-icon class="title-icon">people</mat-icon>
+              <h2>User Directory</h2>
+            </div>
+            <span class="count-pill">{{ totalRecords }} Total</span>
+          </div>
+
+          <div class="toolbar-right">
+            <div class="search-box">
+              <mat-icon class="search-icon">search</mat-icon>
+              <input
+                #searchInput
+                type="text"
+                placeholder="Search name, email, emp no..."
+                [value]="search || ''"
+                (keyup)="applyFilter($event)"
+              />
+              @if (search) {
+                <button type="button" class="clear-btn" (click)="clearSearch(searchInput)" matTooltip="Clear search">
+                  <mat-icon>close</mat-icon>
+                </button>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- Table Scroll Container -->
+        <div class="table-scroll-wrapper">
+          <table class="modern-table">
+            <thead>
+              <tr>
+                <th scope="col">User</th>
+                <th scope="col">Email</th>
+                <th scope="col">Role</th>
+                <th scope="col" class="th-center">Status</th>
+                <th scope="col" class="th-center">Manage</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (element of users; track element.id || $index) {
+                <tr class="data-row" [class.selected]="element === selectedUser">
+                  <!-- User -->
+                  <td>
+                    <div class="entity-cell">
+                      <div class="entity-icon-wrap">
+                        @if (element.profileImage) {
+                          <img [src]="element.profileImage" [alt]="element.name" />
+                        } @else {
+                          <span>{{ getInitials(element.name) }}</span>
+                        }
+                      </div>
+                      <div class="entity-meta">
+                        <span class="entity-name" [matTooltip]="element.name">{{ element.name }}</span>
+                        @if (element.empNo) {
+                          <span class="entity-sub">{{ element.empNo }}</span>
+                        }
+                      </div>
+                    </div>
+                  </td>
+
+                  <!-- Email -->
+                  <td>
+                    @if (element.email) {
+                      <a href="mailto:{{element.email}}" class="inline-link">{{ element.email }}</a>
+                    } @else {
+                      <span class="unassigned-text">—</span>
+                    }
+                  </td>
+
+                  <!-- Role -->
+                  <td>
+                    @if (element.Role?.roleName) {
+                      <span class="status-pill status-info">
+                        <span class="status-dot"></span>
+                        <span>{{ element.Role.roleName }}</span>
+                      </span>
+                    } @else {
+                      <span class="status-pill status-default">
+                        <span class="status-dot"></span>
+                        <span>No Role</span>
+                      </span>
+                    }
+                  </td>
+
+                  <!-- Status -->
+                  <td class="td-center">
+                    <span class="status-pill" [ngClass]="element.isActive !== false ? 'status-success' : 'status-danger'">
+                      <span class="status-dot"></span>
+                      <span>{{ element.isActive !== false ? 'Active' : 'Inactive' }}</span>
+                    </span>
+                  </td>
+
+                  <!-- Actions -->
+                  <td class="td-center">
+                    <div class="action-buttons-wrap">
+                      <button
+                        type="button"
+                        class="btn-action btn-password"
+                        (click)="resetPassword(element.id, element.empNo, element.name)"
+                        matTooltip="Reset Password">
+                        <mat-icon>password</mat-icon>
+                        <span>Reset</span>
+                      </button>
+                      <button
+                        type="button"
+                        class="btn-action btn-edit"
+                        (click)="editUser(element)"
+                        matTooltip="Edit User">
+                        <mat-icon>edit</mat-icon>
+                        <span>Edit</span>
+                      </button>
+                      <button
+                        type="button"
+                        class="btn-action btn-delete"
+                        (click)="deleteUser(element)"
+                        matTooltip="Delete User">
+                        <mat-icon>delete_outline</mat-icon>
+                        <span>Delete</span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+
+              <!-- Empty State -->
+              @if (!isLoading && users.length === 0) {
+                <tr>
+                  <td colspan="5" class="empty-state-cell">
+                    <div class="empty-state-content">
+                      <div class="empty-icon-circle">
+                        <mat-icon>people</mat-icon>
+                      </div>
+                      <h4>No users found</h4>
+                      <p>There are no users matching your search criteria.</p>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+
+          <!-- Loading Overlay -->
+          @if (isLoading) {
+            <div class="table-loading-overlay">
+              <mat-spinner diameter="42" strokeWidth="4"></mat-spinner>
+              <span>Loading user records...</span>
+            </div>
+          }
+        </div>
+
+        <!-- Paginator Footer -->
+        <div class="table-footer">
+          <mat-paginator
+            [length]="totalRecords"
+            [pageSize]="pageSize"
+            [pageSizeOptions]="[5, 10, 20, 50]"
+            [pageIndex]="pageIndex - 1"
+            (page)="onPageChange($event)"
+            showFirstLastButtons>
+          </mat-paginator>
         </div>
       </div>
     </div>
+  </mat-tab>
 
-    <mat-tab-group (selectedTabChange)="onTabChange($event)" class="custom-tab-group">
-      <mat-tab label="User List">
-        <div class="tab-content">
-          <!-- Loading Overlay -->
-          @if(isLoading){
-            <div class="loader-overlay">
-              <div class="loader-container">
-                <mat-progress-spinner mode="indeterminate" diameter="50" color="accent"></mat-progress-spinner>
-                <p class="loading-text">Loading users...</p>
-              </div>
-            </div>
-          }
-
-          <!-- Search Bar -->
-          <div class="search-section">
-            <mat-form-field appearance="outline" class="search-field">
-              <mat-label>Search Users</mat-label>
-              <input matInput (keyup)="applyFilter($event)" placeholder="Search by name, email, or employee number..." />
-              <mat-icon matSuffix>search</mat-icon>
-              <mat-hint>Search by name, email, or employee number</mat-hint>
-            </mat-form-field>
-          </div>
-
-          <!-- Table -->
-          <div class="table-container">
-            <table mat-table [dataSource]="dataSource1" matSort class="users-table">
-              
-              <!-- User Column -->
-              <ng-container matColumnDef="user">
-                <th mat-header-cell *matHeaderCellDef class="table-header">
-                  <div class="header-content">
-                    <span>User</span>
-                    <mat-icon class="sort-icon">unfold_more</mat-icon>
-                  </div>
-                </th>
-                <td mat-cell *matCellDef="let element" class="table-cell">
-                  <div class="user-cell">
-                    <div class="avatar-container">
-                      @if(element.profileImage){
-                        <img [src]="element.profileImage" alt="{{element.name}}" class="user-avatar">
-                      } @else {
-                        <div class="avatar-placeholder">
-                          {{ element.name?.charAt(0) || 'U' }}
-                        </div>
-                      }
-                    </div>
-                    <div class="user-info">
-                      <span class="user-name">{{ element.name }}</span>
-                      <span class="user-empno">{{ element.empNo }}</span>
-                    </div>
-                  </div>
-                </td>
-              </ng-container>
-
-              <!-- Email Column -->
-              <ng-container matColumnDef="username">
-                <th mat-header-cell *matHeaderCellDef mat-sort-header class="table-header">
-                  <div class="header-content">
-                    <span>Email</span>
-                    <mat-icon class="sort-icon">unfold_more</mat-icon>
-                  </div>
-                </th>
-                <td mat-cell *matCellDef="let element" class="table-cell">
-                  <div class="email-cell">
-                    <mat-icon class="email-icon">email</mat-icon>
-                    <a href="mailto:{{element.email}}" class="email-link">{{ element.email }}</a>
-                  </div>
-                </td>
-              </ng-container>
-
-              <!-- Role Column -->
-              <ng-container matColumnDef="role">
-                <th mat-header-cell *matHeaderCellDef mat-sort-header class="table-header">
-                  <div class="header-content">
-                    <span>Role</span>
-                    <mat-icon class="sort-icon">unfold_more</mat-icon>
-                  </div>
-                </th>
-                <td mat-cell *matCellDef="let element" class="table-cell">
-                  <div class="role-cell">
-                    @if(element.Role){
-                      <span class="role-badge">
-                        {{ element.Role.roleName }}
-                      </span>
-                    } @else {
-                      <span class="role-badge role-unknown">No Role</span>
-                    }
-                  </div>
-                </td>
-              </ng-container>
-
-              <!-- Status Column -->
-              <ng-container matColumnDef="status">
-                <th mat-header-cell *matHeaderCellDef class="table-header">
-                  <div class="header-content">
-                    <span>Status</span>
-                  </div>
-                </th>
-                <td mat-cell *matCellDef="let element" class="table-cell">
-                  <div class="status-cell">
-                    <!-- <span class="status-badge" [ngClass]="getStatusClass(element.status)">
-                      <mat-icon class="status-icon">{{ getStatusIcon(element.status) }}</mat-icon>
-                      {{ element.status | titlecase }}
-                    </span> -->
-                    @if(element.isActive){
-                      <mat-icon class="active-icon" matTooltip="Active User" color="primary">check_circle</mat-icon>
-                    } @else {
-                      <mat-icon class="inactive-icon" matTooltip="Inactive User" color="warn">cancel</mat-icon>
-                    }
-                  </div>
-                </td>
-              </ng-container>
-
-              <!-- Actions Column -->
-              <ng-container matColumnDef="actions">
-                <th mat-header-cell *matHeaderCellDef class="table-header text-center">
-                  <div class="header-content">
-                    <span>Actions</span>
-                  </div>
-                </th>
-                <td mat-cell *matCellDef="let element" class="table-cell text-center">
-                  <div class="actions-container">
-                    <button mat-mini-fab color="accent" matTooltip="Reset Password" 
-                            (click)="resetPassword(element.id, element.empNo, element.name)" class="action-btn edit-btn">
-                      <mat-icon>password</mat-icon>
-                    </button>
-                    <button mat-mini-fab color="accent" matTooltip="Edit User" 
-                            (click)="editUser(element)" class="action-btn edit-btn">
-                      <mat-icon>edit</mat-icon>
-                    </button>
-                    <button mat-mini-fab color="warn" matTooltip="Delete User" 
-                            (click)="deleteUser(element)" class="action-btn delete-btn">
-                      <mat-icon>delete</mat-icon>
-                    </button>
-                  </div>
-                </td>
-              </ng-container>
-
-              <tr mat-header-row *matHeaderRowDef="displayedColumns1" class="table-header-row"></tr>
-              <tr mat-row *matRowDef="let row; columns: displayedColumns1" 
-                  class="table-row" [class.selected]="row === selectedUser">
-              </tr>
-              <!-- No Data Row -->
-              <tr class="no-data-row" *matNoDataRow>
-                <td class="no-data-cell" [attr.colspan]="displayedColumns1.length">
-                  <div class="no-data-content">
-                    <mat-icon>search_off</mat-icon>
-                    <p>No users found matching your search</p>
-                  </div>
-                </td>
-              </tr>
-            </table>
-          </div>
-
-          <!-- Paginator -->
-          <div class="paginator-container">
-            <mat-paginator
-              [length]="totalRecords"
-              [pageSize]="pageSize"
-              [pageSizeOptions]="[5, 10, 20, 50]"
-              [pageIndex]="pageIndex"
-              (page)="onPageChange($event)"
-              class="custom-paginator">
-            </mat-paginator>
-          </div>
-        </div>
-      </mat-tab>
-
-      <mat-tab label="Add User">
-        <div class="add-user-tab">
-          <app-add-user
-            [user]="selectedUser"
-            (formSaved)="onFormSaved()"
-            class="add-user-form">
-          </app-add-user>
-        </div>
-      </mat-tab>
-    </mat-tab-group>
-  </mat-card-content>
-</mat-card>
+  <mat-tab label="Add User">
+    <div class="add-user-tab">
+      <app-add-user
+        [user]="selectedUser"
+        (formSaved)="onFormSaved()"
+        class="add-user-form">
+      </app-add-user>
+    </div>
+  </mat-tab>
+</mat-tab-group>

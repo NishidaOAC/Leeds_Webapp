@@ -1,6 +1,9 @@
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { MatPaginatorModule } from '@angular/material/paginator';
+import { MatIconModule } from '@angular/material/icon';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { Subscription } from 'rxjs';
 import { Router, RouterModule } from '@angular/router';
 import { PerformaInvoice } from '../../payments/performa-invoice';
@@ -10,33 +13,38 @@ import { InvoiceService } from '../../payments/invoice.service';
   selector: 'app-matrix-table',
   standalone: true,
   imports: [
-     MatCardModule, MatPaginatorModule, RouterModule
+    CommonModule,
+    MatCardModule,
+    MatPaginatorModule,
+    MatIconModule,
+    MatTooltipModule,
+    RouterModule
   ],
   templateUrl: './matrix-table.component.html',
   styleUrl: './matrix-table.component.scss'
 })
-export class MatrixTableComponent implements OnInit, OnDestroy{
-  invoiceServices = inject(InvoiceService)
-  router = inject(Router)
+export class MatrixTableComponent implements OnInit, OnDestroy {
+  invoiceServices = inject(InvoiceService);
+  router = inject(Router);
 
   ngOnInit(): void {
     this.getCCPi();
     this.getWTPi();
 
-    const token: any = localStorage.getItem('user')
-    const user = JSON.parse(token)
-    const roleId = user.role
-    this.getRoleById(roleId)
+    const token = localStorage.getItem('user');
+    if (token) {
+      try {
+        const user = JSON.parse(token);
+        this.roleName = user?.power || user?.role || '';
+      } catch {
+        this.roleName = '';
+      }
+    }
   }
-
 
   roleSub!: Subscription;
-  roleName!: string;
-  getRoleById(id: number){
-    // this.roleSub = this.invoiceServices.getRoleById(id).subscribe(role => {
-    //   this.roleName = role.roleName;
-    // })
-  }
+  roleName: string = '';
+  getRoleById(id: number) {}
 
   checkStatus(item: any, statusesToCheck: string | string[]): boolean {
     const statusesArray = Array.isArray(statusesToCheck) ? statusesToCheck : [statusesToCheck];
@@ -58,25 +66,39 @@ export class MatrixTableComponent implements OnInit, OnDestroy{
 
   invoices: PerformaInvoice[] = [];
   piSub!: Subscription;
-  getCCPi(){
+  getCCPi() {
     this.piSub = this.invoiceServices.getDashboardCCPI(this.searchText, this.currentPage, this.pageSize).subscribe((invoice: any) => {
-      this.invoices = invoice.items;
-      this.totalItems = invoice.count;
+      this.invoices = invoice?.items || [];
+      this.totalItems = invoice?.count ?? this.invoices.length;
     });
   }
 
   wtInvoices: PerformaInvoice[] = [];
   wtpiSub!: Subscription;
-  getWTPi(){
+  getWTPi() {
     this.wtpiSub = this.invoiceServices.getDashboardWTPI(this.searchText, this.wtCurrentPage, this.wtPageSize).subscribe((invoice: any) => {
-      this.wtInvoices = invoice.items;
-      this.wtTotalItems = invoice.count;
+      this.wtInvoices = invoice?.items || [];
+      this.wtTotalItems = invoice?.count ?? this.wtInvoices.length;
     });
   }
 
-  public searchText!: string;
-  search(){
-    this.getWTPi()
+  public searchText: string = '';
+  search() {
+    this.wtCurrentPage = 1;
+    this.currentPage = 1;
+    this.getWTPi();
+    this.getCCPi();
+  }
+
+  applyFilter(event: Event): void {
+    this.searchText = (event.target as HTMLInputElement).value.trim();
+    this.search();
+  }
+
+  clearSearch(input: HTMLInputElement): void {
+    input.value = '';
+    this.searchText = '';
+    this.search();
   }
 
   ngOnDestroy(): void {
@@ -88,31 +110,22 @@ export class MatrixTableComponent implements OnInit, OnDestroy{
   pageSize = 5;
   currentPage = 1;
   totalItems = 0;
-  public onPageChanged(event: any){
+  public onPageChanged(event: any) {
     this.currentPage = event.pageIndex + 1;
     this.pageSize = event.pageSize;
-    this.getCCPi()
+    this.getCCPi();
   }
 
   wtPageSize = 5;
   wtCurrentPage = 1;
   wtTotalItems = 0;
-  public onPageChangedWT(event: any){
+  public onPageChangedWT(event: any) {
     this.wtCurrentPage = event.pageIndex + 1;
     this.wtPageSize = event.pageSize;
-    this.getWTPi()
+    this.getWTPi();
   }
 
-  openInvoice(id: number){
+  openInvoice(id: number) {
     this.router.navigateByUrl('/dashboard/payments/open/' + id);
   }
-
-  onMouseEnter(event: MouseEvent): void {
-    (event.target as HTMLElement).style.color = '#011b36';
-  }
-
-  onMouseLeave(event: MouseEvent): void {
-    (event.target as HTMLElement).style.color = '#007bff';
-  }
-
 }

@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router'; 
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser'; 
@@ -8,25 +8,50 @@ import { Confirmdeletedialog } from '../../common/confirmdeletedialog/confirmdel
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { EmailPreviewDialog } from '../email-preview-dialog/email-preview-dialog';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
+import { MatPaginator, MatPaginatorModule, PageEvent } from '@angular/material/paginator';
+import { MatCardModule } from '@angular/material/card';
+import { MatTabsModule } from '@angular/material/tabs';
+import { MatTableDataSource, MatTableModule } from '@angular/material/table';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatSort, MatSortModule } from '@angular/material/sort';
 
 @Component({
   selector: 'app-supplier-list',
   standalone: true,
-  imports: [CommonModule,
-     RouterModule,
-    MatSnackBarModule, 
+  imports: [
+    CommonModule,
+    RouterModule,
+    MatSnackBarModule,
     MatDialogModule,
     MatProgressSpinnerModule,
-    MatPaginatorModule
-
+    MatPaginatorModule,
+    MatCardModule,
+    MatTabsModule,
+    MatTableModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatIconModule,
+    MatButtonModule,
+    MatTooltipModule,
+    MatSortModule
   ],
   templateUrl: './supplier-list.html',
   styleUrl: './supplier-list.scss',
 })
 export class SupplierList implements OnInit {
   suppliers: any[] = [];
+  dataSource = new MatTableDataSource<any>([]);
+  displayedColumns: string[] = ['supplier', 'registryId', 'approvalLogic', 'validity', 'certifications', 'actions'];
   loading: boolean = true;
+  sendingEmail: boolean = false;
+  selectedSupplier: any = null;
+
+  @ViewChild(MatSort) sort!: MatSort;
+  @ViewChild(MatPaginator) paginator!: MatPaginator;
 
   // Preview Panel State
   selectedDocUrl: SafeResourceUrl | string | null = null;
@@ -37,7 +62,7 @@ export class SupplierList implements OnInit {
 
   // Pagination/Search State
   currentPage = 1;
-  pageSize = 5;
+  pageSize = 10;
   totalItems = 0;
   searchTerm = '';
 
@@ -91,13 +116,13 @@ sendReminder(supplier: any) {
     customMessage: `To prevent any logistical operational holds or disruptions to your active supplier profile status, please upload or forward your updated compliance blueprints and certificates immediately.`
   };
 
-  // 1. Show main loading spinner before opening the dialog
-  this.loading = true; 
+  // 1. Show email loading overlay before opening the dialog
+  this.sendingEmail = true; 
 
   // 2. Fetch the HTML template string from your Express backend preview API
   this.supplierService.getEmailPreview(payload).subscribe({
     next: (res: any) => {
-      this.loading = false; // Turn off main loading block
+      this.sendingEmail = false; // Turn off email loading overlay
 
       // 3. Open the preview window using the HTML string returned by the server
       const dialogRef = this.dialog.open(EmailPreviewDialog, {
@@ -111,15 +136,15 @@ sendReminder(supplier: any) {
       // 4. Handle dialog confirmation behavior
       dialogRef.afterClosed().subscribe(isConfirmed => {
         if (isConfirmed) {
-          this.loading = true; // Show loading spinner while the backend routes through SMTP
+          this.sendingEmail = true; // Show loading overlay while the backend routes through SMTP
 
           this.supplierService.sendEmailReminder(payload).subscribe({
             next: () => {
-              this.loading = false;
+              this.sendingEmail = false;
               this.showSnackbar(`Official business notice successfully sent to ${supplier.email}`, 'success');
             },
             error: (err) => {
-              this.loading = false;
+              this.sendingEmail = false;
               this.showSnackbar(err.error?.message || 'SMTP Server Interruption occurred.', 'error');
             }
           });
@@ -127,7 +152,7 @@ sendReminder(supplier: any) {
       });
     },
     error: (err) => {
-      this.loading = false;
+      this.sendingEmail = false;
       this.showSnackbar('Failed to fetch corporate layout from the API server system.', 'error');
       console.error('Template Engine Fault:', err);
     }
@@ -138,6 +163,13 @@ onSearch(event: any) {
     this.currentPage = 1; // Reset to page 1 on search
     this.loadSuppliers();
   }
+
+clearSearch(input: HTMLInputElement): void {
+  input.value = '';
+  this.searchTerm = '';
+  this.currentPage = 1;
+  this.loadSuppliers();
+}
   
   changePage(newPage: number) {
     this.currentPage = newPage;
@@ -248,17 +280,33 @@ this.router.navigate(['/dashboard/supplier', supplier.id]);
 
 
 
-loadSuppliers(): void {
+  ngAfterViewInit(): void {
+    this.dataSource.sortingDataAccessor = (item, property) => {
+      switch (property) {
+        case 'supplier': return (item.name || '').toLowerCase();
+        case 'registryId': return (item.internalSupplierNumber || '').toLowerCase();
+        case 'approvalLogic': return (this.getPathLabel(item) || '').toLowerCase();
+        case 'validity': return item.expiryDate ? new Date(item.expiryDate).getTime() : 0;
+        default: return item[property];
+      }
+    };
+    this.dataSource.sort = this.sort;
+  }
+
+  loadSuppliers(): void {
     this.loading = true;
     this.supplierService.getPaginatedSuppliers(this.currentPage, this.pageSize, this.searchTerm).subscribe({
       next: (res) => {
-        console.log(res,"this is res");
-        
-        this.suppliers = res.suppliers;
-        this.totalItems = res.totalItems;
+        this.suppliers = res?.suppliers || [];
+        this.dataSource.data = this.suppliers;
+        this.totalItems = res?.totalItems ?? this.suppliers.length;
         this.loading = false;
       },
-      error: () => this.loading = false
+      error: () => {
+        this.suppliers = [];
+        this.dataSource.data = [];
+        this.loading = false;
+      }
     });
   }
 

@@ -2,11 +2,12 @@ import { Component } from '@angular/core';
 import { CustomerService } from './services/customer.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
 
 @Component({
   selector: 'app-customer',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterModule],
   templateUrl: './customer.html',
   styleUrl: './customer.scss',
 })
@@ -14,6 +15,17 @@ export class Customer {
   customer = {
     name: '',
     customerType: '',
+    customerCode: '',
+    contactPerson: '',
+    email: '',
+    phone: '',
+    website: '',
+    addressLine1: '',
+    addressLine2: '',
+    city: '',
+    state: '',
+    country: '',
+    postalCode: '',
   };
 
   selectedFiles: { [key: string]: File } = {};
@@ -49,6 +61,17 @@ export class Customer {
     const formData = new FormData();
     formData.append('name', this.customer.name);
     formData.append('customerType', this.customer.customerType);
+    formData.append('customerCode', this.customer.customerCode);
+    formData.append('contactPerson', this.customer.contactPerson);
+    formData.append('email', this.customer.email);
+    formData.append('phone', this.customer.phone);
+    formData.append('website', this.customer.website);
+    formData.append('addressLine1', this.customer.addressLine1);
+    formData.append('addressLine2', this.customer.addressLine2);
+    formData.append('city', this.customer.city);
+    formData.append('state', this.customer.state);
+    formData.append('country', this.customer.country);
+    formData.append('postalCode', this.customer.postalCode);
 
     const documentMetadata: any[] = [];
     const currentYear = new Date().getFullYear();
@@ -79,7 +102,10 @@ export class Customer {
   }
 
   fullReset() {
-    this.customer = { name: '', customerType: '' };
+    this.customer = {
+      name: '', customerType: '', customerCode: '', contactPerson: '', email: '', phone: '', website: '',
+      addressLine1: '', addressLine2: '', city: '', state: '', country: '', postalCode: ''
+    };
     this.selectedFiles = {};
     this.documentRemarks = { 'KYC': '', 'EXPORT': '', 'EUC': '' };
   }

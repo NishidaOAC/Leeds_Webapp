@@ -4,18 +4,23 @@ import { RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { MatIconModule } from '@angular/material/icon';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 @Component({
   selector: 'app-customer-list',
   standalone: true,
-  imports: [RouterModule, CommonModule, FormsModule],
+  imports: [RouterModule, CommonModule, FormsModule, MatIconModule, MatProgressSpinnerModule, MatTooltipModule],
   templateUrl: './customer-list.html',
   styleUrl: './customer-list.scss',
 })
 export class CustomerList implements OnInit {
   customers: any[] = [];
+  filteredCustomers: any[] = [];
+  searchTerm = '';
   loading = true;
-  
+
   // Preview states
   selectedDocUrl: SafeResourceUrl | null = null;
   isPreviewLoading = false;
@@ -23,7 +28,7 @@ export class CustomerList implements OnInit {
 
   constructor(
     private customerService: CustomerService,
-    private sanitizer: DomSanitizer // Needed to allow external URLs in iframes
+    private sanitizer: DomSanitizer
   ) {}
 
   ngOnInit() {
@@ -33,17 +38,43 @@ export class CustomerList implements OnInit {
   loadCustomers() {
     this.customerService.getCustomers().subscribe({
       next: (data) => {
-        this.customers = data;
+        this.customers = data || [];
+        this.applyLocalFilter();
         this.loading = false;
       },
       error: (err) => {
-        console.error("Error loading customers:", err);
+        console.error('Error loading customers:', err);
         this.loading = false;
       }
     });
   }
 
-  // Triggered when clicking the "eye" icon
+  applyFilter(event: Event): void {
+    this.searchTerm = (event.target as HTMLInputElement).value.trim();
+    this.applyLocalFilter();
+  }
+
+  clearSearch(input: HTMLInputElement): void {
+    input.value = '';
+    this.searchTerm = '';
+    this.applyLocalFilter();
+  }
+
+  applyLocalFilter(): void {
+    const term = this.searchTerm.toLowerCase();
+    this.filteredCustomers = !term
+      ? [...this.customers]
+      : this.customers.filter((c: any) =>
+          (c.name || '').toLowerCase().includes(term) ||
+          (c.customerType || '').toLowerCase().includes(term) ||
+          (c.customerCode || '').toLowerCase().includes(term) ||
+          (c.contactPerson || '').toLowerCase().includes(term) ||
+          (c.email || '').toLowerCase().includes(term) ||
+          (c.city || '').toLowerCase().includes(term) ||
+          (c.country || '').toLowerCase().includes(term)
+        );
+  }
+
   previewDoc(docId: string, fileName: string) {
     this.isPreviewLoading = true;
     this.isPdf = fileName.toLowerCase().endsWith('.pdf');
@@ -51,7 +82,6 @@ export class CustomerList implements OnInit {
     this.customerService.viewDocument(docId).subscribe({
       next: (res: any) => {
         if (res.url) {
-          // Bypass Angular security to show the S3 URL in iframe
           this.selectedDocUrl = this.sanitizer.bypassSecurityTrustResourceUrl(res.url);
         }
         this.isPreviewLoading = false;
@@ -74,6 +104,9 @@ export class CustomerList implements OnInit {
   }
 
   getStatusClass(docs: any[]): string {
-    return this.getComplianceStatus(docs).toLowerCase().replace('_', '-');
+    const status = this.getComplianceStatus(docs);
+    if (status === 'COMPLIANT') return 'status-success';
+    if (status === 'NON-COMPLIANT') return 'status-danger';
+    return 'status-warning';
   }
 }

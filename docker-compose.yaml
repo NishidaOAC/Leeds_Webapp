@@ -64,25 +64,6 @@ services:
     depends_on:
       - postgres-file
       - rabbitmq
-      - redis
-
-  customer-service:
-    build: ./Backend/customer-service
-    container_name: customer-service
-    ports:
-      - "3008:3004"
-    env_file:
-      - ./Backend/customer-service/.env
-    environment:
-      DB_HOST: postgres-customer
-      DB_PORT: 5432
-      AUTH_SERVICE_URL: http://auth-service:3001
-      REDIS_HOST: redis
-      RABBITMQ_HOST: rabbitmq
-    depends_on:
-      - postgres-customer
-      - rabbitmq
-      - redis
 
   supplier-service:
     build: ./Backend/supplier-service

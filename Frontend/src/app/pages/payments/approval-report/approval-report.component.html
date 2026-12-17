@@ -114,7 +114,7 @@
 
               <!-- Sales Executive -->
               <td>
-                @if (invoice.salesPerson?.name) {
+                @if (invoice.salesPerson.name) {
                   <div class="person-chip" [matTooltip]="invoice.salesPerson.name">
                     <span class="avatar-circle avatar-sp">{{ getInitials(invoice.salesPerson.name) }}</span>
                     <span class="person-name">{{ invoice.salesPerson.name }}</span>
@@ -126,7 +126,7 @@
 
               <!-- KAM -->
               <td>
-                @if (invoice.kam?.name) {
+                @if (invoice.kam.name) {
                   <div class="person-chip" [matTooltip]="invoice.kam.name">
                     <span class="avatar-circle avatar-kam">{{ getInitials(invoice.kam.name) }}</span>
                     <span class="person-name">{{ invoice.kam.name }}</span>
@@ -138,7 +138,7 @@
 
               <!-- Manager -->
               <td>
-                @if (invoice.am?.name) {
+                @if (invoice.am.name) {
                   <div class="person-chip" [matTooltip]="invoice.am.name">
                     <span class="avatar-circle avatar-am">{{ getInitials(invoice.am.name) }}</span>
                     <span class="person-name">{{ invoice.am.name }}</span>
@@ -150,7 +150,7 @@
 
               <!-- Accountant -->
               <td>
-                @if (invoice.accountant?.name) {
+                @if (invoice.accountant.name) {
                   <div class="person-chip" [matTooltip]="invoice.accountant.name">
                     <span class="avatar-circle avatar-ma">{{ getInitials(invoice.accountant.name) }}</span>
                     <span class="person-name">{{ invoice.accountant.name }}</span>
@@ -201,4 +201,3 @@
       }
     </div>
   </div>
-</div>

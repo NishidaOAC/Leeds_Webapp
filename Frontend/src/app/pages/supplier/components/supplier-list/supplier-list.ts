@@ -75,7 +75,7 @@ export class SupplierList implements OnInit {
   role: string = '';
 
   ngOnInit(): void {
-       this.loadSuppliers();
+    this.loadSuppliers();
     const storedUser = localStorage.getItem('user');
     if (storedUser) {
       const user = JSON.parse(storedUser);
@@ -154,16 +154,12 @@ onSearch(event: any) {
     this.loadSuppliers();
   }
 
-clearSearch(input: HTMLInputElement): void {
-  input.value = '';
-  this.searchTerm = '';
-  this.currentPage = 1;
-  this.loadSuppliers();
-}
+  clearSearch(input: HTMLInputElement): void {
+    input.value = '';
+    this.searchTerm = '';
     this.currentPage = 1;
     this.loadSuppliers();
   }
-  
   changePage(newPage: number) {
     this.currentPage = newPage;
     this.loadSuppliers();

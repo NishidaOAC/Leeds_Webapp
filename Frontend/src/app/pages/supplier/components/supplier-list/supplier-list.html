@@ -1,238 +1,154 @@
-<!-- Full-Screen Email Dispatch Overlay -->
 @if (sendingEmail) {
   <div class="global-loader-overlay">
     <div class="loader-content">
       <mat-progress-spinner mode="indeterminate" diameter="50" color="primary"></mat-progress-spinner>
-      <p>Dispatching Email Notice...</p>
+      <p>Preparing email notice...</p>
     </div>
   </div>
-  }
 }
 
-<div class="listing-page-container">
-  <div class="listing-card mat-elevation-z2">
-    <!-- Table Header Toolbar -->
-    <div class="table-toolbar">
+<section class="listing-page-container supplier-list-page">
+  <div class="listing-card supplier-listing-card">
+    <header class="table-toolbar">
       <div class="toolbar-left">
         <div class="table-title">
-          <mat-icon class="title-icon">folder_shared</mat-icon>
+          <mat-icon class="title-icon">storefront</mat-icon>
           <h2>Supplier Tracking System</h2>
         </div>
-        <span class="count-pill">{{ totalItems }} Total</span>
+        <span class="count-pill">{{ totalItems }} suppliers</span>
       </div>
 
       <div class="toolbar-right">
-        <div class="search-box">
+        <label class="search-box">
           <mat-icon class="search-icon">search</mat-icon>
           <input
             #searchInput
-            type="text"
+            type="search"
+            aria-label="Search suppliers"
             placeholder="Search supplier, email, registry ID..."
             [value]="searchTerm || ''"
-            (keyup)="onSearch($event)"
-          />
+            (keyup)="onSearch($event)" />
           @if (searchTerm) {
-            <button type="button" class="clear-btn" (click)="clearSearch(searchInput)" matTooltip="Clear search">
+            <button type="button" class="clear-btn" (click)="clearSearch(searchInput)" matTooltip="Clear search" aria-label="Clear search">
               <mat-icon>close</mat-icon>
             </button>
           }
-        </div>
+        </label>
 
         @if (isQualityAdmin) {
-          <button
-            type="button"
-            class="btn-toolbar-cta"
-            routerLink="/dashboard/supplier"
-            matTooltip="Onboard a new supplier">
+          <button type="button" class="btn-toolbar-cta" routerLink="/dashboard/supplier" matTooltip="Onboard a new supplier">
             <mat-icon>person_add</mat-icon>
             <span>Onboard Supplier</span>
           </button>
         }
       </div>
-    </div>
+    </header>
 
-    <!-- Table Container Card -->
-    <div class="erp-card shadow-sm">
-      @if (!loading) {
-      <div class="table-responsive">
-        <table class="erp-table">
+    @if (loading) {
+      <div class="supplier-loading-state">
+        <mat-spinner diameter="38" strokeWidth="4"></mat-spinner>
+        <span>Loading supplier records...</span>
+      </div>
+    } @else {
+      <div class="table-scroll-wrapper">
+        <table class="modern-table supplier-table">
           <thead>
             <tr>
-              <th scope="col">Supplier Identity</th>
+              <th scope="col">Supplier identity</th>
               <th scope="col">Registry ID</th>
-              <th scope="col">Approval Logic</th>
+              <th scope="col">Approval logic</th>
               <th scope="col">Validity</th>
               <th scope="col">Certifications</th>
-              <th scope="col" class="text-right">Management</th>
+              <th scope="col" class="th-center">Manage</th>
             </tr>
           </thead>
           <tbody>
             @for (s of suppliers; track s.id ?? $index) {
-            <tr>
-    <!-- Table Scroll Container -->
-    <div class="table-scroll-wrapper">
-      <table class="modern-table">
-        <thead>
-          <tr>
-            <th scope="col">Supplier Identity</th>
-            <th scope="col">Registry ID</th>
-            <th scope="col">Approval Logic</th>
-            <th scope="col">Validity</th>
-            <th scope="col">Certifications</th>
-            <th scope="col" class="th-center">Manage</th>
-          </tr>
-        </thead>
-
-        <tbody>
-          @for (s of suppliers; track s.id || $index) {
-            <tr class="data-row clickable" (click)="viewDocuments(s.id)">
-              <!-- Supplier Identity -->
-              <td>
-                <div class="entity-cell">
-                  <div class="entity-icon-wrap">
-                    <mat-icon>storefront</mat-icon>
+              <tr class="data-row clickable" (click)="viewDocuments(s.id)">
+                <td>
+                  <div class="entity-cell">
+                    <div class="entity-icon-wrap"><mat-icon>storefront</mat-icon></div>
+                    <div class="entity-meta">
+                      <span class="entity-name" [matTooltip]="s.name">{{ s.name || 'Unnamed supplier' }}</span>
+                      @if (s.email) {
+                        <span class="entity-sub" [matTooltip]="s.email">{{ s.email }}</span>
+                      }
+                    </div>
                   </div>
-                  <div class="entity-meta">
-                    <span class="entity-name" [matTooltip]="s.name | uppercase">{{ s.name | uppercase }}</span>
-                    @if (s.email) {
-                      <span class="entity-sub" [matTooltip]="s.email">{{ s.email }}</span>
-                    }
-                  </div>
-                </div>
-              </td>
-
-              <!-- Registry ID -->
-              <td>
-                <span class="entry-no-pill slate-pill">{{ s.internalSupplierNumber || 'N/A' }}</span>
-              </td>
-
-              <!-- Approval Logic -->
-              <td>
-                <span
-                  class="status-pill"
-                  [ngClass]="
-                    s.hasQualityCert ? 'status-success' :
-                    (s.hasSefAndTradeRef ? 'status-info' : 'status-warning')
-                  ">
-                  <span class="status-dot"></span>
-                  <span>{{ getPathLabel(s) || 'N/A' }}</span>
-                </span>
-              </td>
-
-              <!-- Validity Date -->
-              <td>
-                <div class="validity-cell" [class.urgent]="isNearExpiry(s.expiryDate)">
-                  <mat-icon class="validity-icon">event</mat-icon>
-                  <span>{{ s.expiryDate ? (s.expiryDate | date:'dd MMM yyyy') : 'N/A' }}</span>
-                </div>
-              </td>
-
-              <!-- Certifications Badges -->
-              <td>
-                <div class="doc-pill-container">
-                  @for (doc of s.Documents; track doc.id ?? $index) {
-                  <span class="erp-pill">
-                    <i class="bi bi-file-earmark-pdf"></i>
-                    {{ doc.documentType === 'QUALITY_CERT' ? doc.fileName : doc.documentType }}
+                </td>
+                <td><span class="entry-no-pill slate-pill">{{ s.internalSupplierNumber || 'N/A' }}</span></td>
+                <td>
+                  <span class="status-pill" [ngClass]="s.hasQualityCert ? 'status-success' : (s.hasSefAndTradeRef ? 'status-info' : 'status-warning')">
+                    <span class="status-dot"></span>
+                    <span>{{ getPathLabel(s) || 'N/A' }}</span>
                   </span>
+                </td>
+                <td>
+                  <div class="validity-cell" [class.urgent]="isNearExpiry(s.expiryDate)">
+                    <mat-icon class="validity-icon">event</mat-icon>
+                    <span>{{ s.expiryDate ? (s.expiryDate | date:'dd MMM yyyy') : 'N/A' }}</span>
+                  </div>
+                </td>
+                <td class="certs-cell">
+                  @if (s.Documents?.length) {
+                    <div class="doc-pill-container">
+                      @for (doc of s.Documents; track doc.id ?? $index) {
+                        <span class="doc-pill" [matTooltip]="doc.fileName || doc.documentType">
+                          <mat-icon class="doc-icon">picture_as_pdf</mat-icon>
+                          <span>{{ doc.documentType === 'QUALITY_CERT' ? (doc.fileName || doc.documentType) : doc.documentType }}</span>
+                        </span>
+                      }
+                    </div>
+                  } @else {
+                    <span class="unassigned-text">No certificates</span>
                   }
-                </div>
-              <!-- Certifications -->
-              <td class="certs-cell">
-                @if (s.Documents?.length) {
-                  <div class="doc-pill-container">
-                    @for (doc of s.Documents; track doc.id || $index) {
-                      <span class="doc-pill">
-                        <mat-icon class="doc-icon">picture_as_pdf</mat-icon>
-                        <span>{{ doc.documentType === 'QUALITY_CERT' ? doc.fileName : doc.documentType }}</span>
-                      </span>
+                </td>
+                <td class="td-center" (click)="$event.stopPropagation()">
+                  <div class="action-buttons-wrap">
+                    @if (isQualityAdmin) {
+                      <button type="button" class="btn-action btn-email" (click)="sendReminder(s)" matTooltip="Send renewal email" aria-label="Send renewal email">
+                        <mat-icon>email</mat-icon><span>Remind</span>
+                      </button>
+                    }
+                    <button type="button" class="btn-action btn-view" (click)="viewDocuments(s.id)" matTooltip="View supplier documents" aria-label="View supplier documents">
+                      <mat-icon>visibility</mat-icon><span>View</span>
+                    </button>
+                    @if (isQualityAdmin) {
+                      <button type="button" class="btn-action btn-edit" (click)="editSupplier(s)" matTooltip="Edit supplier" aria-label="Edit supplier">
+                        <mat-icon>edit</mat-icon><span>Edit</span>
+                      </button>
+                      <button type="button" class="btn-action btn-delete" (click)="onDelete(s.id, s.name)" matTooltip="Delete supplier" aria-label="Delete supplier">
+                        <mat-icon>delete_outline</mat-icon><span>Delete</span>
+                      </button>
                     }
                   </div>
-                } @else {
-                  <span class="unassigned-text">—</span>
-                }
-              </td>
-
-              <!-- Actions -->
-              <td class="td-center" (click)="$event.stopPropagation()">
-                <div class="action-buttons-wrap">
-                  @if (isQualityAdmin) {
-                    <button
-                      type="button"
-                      class="btn-action btn-email"
-                      (click)="sendReminder(s)"
-                      matTooltip="Send Renewal Email">
-                      <mat-icon>email</mat-icon>
-                      <span>Remind</span>
-                    </button>
-                  }
-                  <button
-                    type="button"
-                    class="btn-action btn-view"
-                    (click)="viewDocuments(s.id)"
-                    matTooltip="View Supplier Documents">
-                    <mat-icon>visibility</mat-icon>
-                    <span>View</span>
-                  </button>
-                  @if (isQualityAdmin) {
-                    <button
-                      type="button"
-                      class="btn-action btn-edit"
-                      (click)="editSupplier(s)"
-                      matTooltip="Edit Supplier">
-                      <mat-icon>edit</mat-icon>
-                      <span>Edit</span>
-                    </button>
-                    <button
-                      type="button"
-                      class="btn-action btn-delete"
-                      (click)="onDelete(s.id, s.name)"
-                      matTooltip="Delete Supplier">
-                      <mat-icon>delete_outline</mat-icon>
-                      <span>Delete</span>
-                    </button>
-                  }
-                </div>
-              </td>
-            </tr>
-          }
-
-          <!-- Empty State -->
-          @if (!loading && suppliers.length === 0) {
-            <tr>
-              <td colspan="6" class="empty-state-cell">
-                <div class="empty-state-content">
-                  <div class="empty-icon-circle">
-                    <mat-icon>folder_shared</mat-icon>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="empty-state-cell">
+                  <div class="empty-state-content">
+                    <div class="empty-icon-circle"><mat-icon>inventory_2</mat-icon></div>
+                    <h4>No suppliers found</h4>
+                    <p>There are no supplier records matching your search.</p>
                   </div>
-                  <h4>No suppliers found</h4>
-                  <p>There are no supplier records matching your search criteria.</p>
-                </div>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
 
-      <!-- Loading Overlay -->
-      @if (loading) {
-        <div class="table-loading-overlay">
-          <mat-spinner diameter="42" strokeWidth="4"></mat-spinner>
-          <span>Loading supplier records...</span>
-        </div>
-      }
-    </div>
-
-    <!-- Paginator Footer -->
-    <div class="table-footer">
-      <mat-paginator
-        [length]="totalItems"
-        [pageSize]="pageSize"
-        [pageIndex]="currentPage - 1"
-        (page)="onPageChange($event)"
-        [pageSizeOptions]="[5, 10, 20, 50, 100]"
-        showFirstLastButtons>
-      </mat-paginator>
-    </div>
+      <footer class="table-footer">
+        <mat-paginator
+          [length]="totalItems"
+          [pageSize]="pageSize"
+          [pageIndex]="currentPage - 1"
+          (page)="onPageChange($event)"
+          [pageSizeOptions]="[5, 10, 20, 50, 100]"
+          showFirstLastButtons>
+        </mat-paginator>
+      </footer>
+    }
   </div>
-</div>
+</section>

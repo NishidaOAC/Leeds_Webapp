@@ -26,7 +26,6 @@ import { InvoiceService } from '../invoice.service';
 import { UsersServices } from '../../users/users.service';
 import { AuthService } from '../../authentication/auth.service';
 import { PerformaInvoice } from '../performa-invoice';
-import { SafePipe } from '../../../../assets/pipes/safe.pipe';
 import { User } from '../../users/users-list/user.model';
 import { TeamService } from '../../users/team-list/team.service';
 import * as ExcelJS from 'exceljs';
@@ -35,7 +34,7 @@ import * as ExcelJS from 'exceljs';
   selector: 'app-approval-report',
   standalone: true,
   imports: [ CommonModule, RouterModule, MatDatepickerModule, ReactiveFormsModule,  MatFormFieldModule, MatCardModule, MatToolbarModule,
-    MatIconModule, MatButtonModule, MatSelectModule, MatInputModule, MatProgressBarModule, MatProgressSpinnerModule, SafePipe,
+    MatIconModule, MatButtonModule, MatSelectModule, MatInputModule, MatProgressBarModule, MatProgressSpinnerModule,
     MatPaginatorModule, MatDividerModule, MatChipsModule, MatDateRangeInput, MatTooltipModule],
   templateUrl: './approval-report.component.html',
   styleUrl: './approval-report.component.scss',

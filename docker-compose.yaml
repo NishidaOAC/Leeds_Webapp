@@ -10,13 +10,11 @@ services:
       AUTH_SERVICE_URL: http://auth-service:3001
       INVOICE_SERVICE_URL: http://invoice-service:3002
       FILE_SERVICE_URL: http://file-service:3003
-      CUSTOMER_SERVICE_URL: http://customer-service:3004
       SUPPLIER_SERVICE_URL: http://supplier-service:3005
     depends_on:
       - auth-service
       - invoice-service
       - file-service
-      - customer-service
       - supplier-service
 
   auth-service:
@@ -114,16 +112,6 @@ services:
     volumes:
       - pgdata-file:/var/lib/postgresql/data
 
-  postgres-customer:
-    image: postgres:15
-    container_name: postgres-customer
-    environment:
-      POSTGRES_DB: leeds_payment_customer_db
-      POSTGRES_USER: oac_softwares
-      POSTGRES_PASSWORD: AWTGBVHYTUOKJK25690
-    volumes:
-      - pgdata-customer:/var/lib/postgresql/data
-
   postgres-supplier:
     image: postgres:15
     container_name: postgres-supplier
@@ -152,5 +140,4 @@ volumes:
   pgdata-auth:
   pgdata-invoice:
   pgdata-file:
-  pgdata-customer:
   pgdata-supplier:

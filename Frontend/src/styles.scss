@@ -121,6 +121,14 @@ app-nav-item {
     padding: 0 !important;
   }
 
+  .mdc-list-item__primary-text,
+  .mat-mdc-list-item-unscoped-content {
+    display: flex !important;
+    align-items: center !important;
+    width: 100% !important;
+    line-height: 1 !important;
+  }
+
   /* Left Menu Icon */
   .routeIcon,
   mat-icon {

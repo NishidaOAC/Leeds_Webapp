@@ -36,12 +36,12 @@ export class RoleForm {
     return this.roleForm.get('access')?.value?.length || 0;
   }
 
-  constructor(
-    private fb: FormBuilder,
-    private roleService: DesignationServices,
-    private router: Router,
-    private route: ActivatedRoute
-  ) {
+  private fb = inject(FormBuilder);
+  private roleService = inject(DesignationServices);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+
+  constructor() {
     this.roleForm = this.createForm();
   }
 

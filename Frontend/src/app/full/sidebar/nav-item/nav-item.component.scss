@@ -34,7 +34,7 @@
     display: none !important;
   }
 
-  .mdc-list-item__content {
+  ::ng-deep .mdc-list-item__content {
     display: flex !important;
     align-items: center !important;
     width: 100% !important;
@@ -42,18 +42,36 @@
     color: #f1f5f9 !important;
   }
 
+  ::ng-deep .mdc-list-item__primary-text,
+  ::ng-deep .mat-mdc-list-item-unscoped-content {
+    display: flex !important;
+    align-items: center !important;
+    width: 100% !important;
+    line-height: 1 !important;
+  }
+
+  ::ng-deep .mdc-list-item__primary-text,
+  ::ng-deep .mat-mdc-list-item-unscoped-content {
+    display: flex !important;
+    align-items: center !important;
+    width: 100% !important;
+    line-height: 1 !important;
+  }
+
   .routeIcon,
   mat-icon {
-    font-size: 20px !important;
-    width: 20px !important;
-    height: 20px !important;
-    margin-right: 12px !important;
-    color: #38bdf8 !important; /* Vibrant Sky Blue on Dark */
+    font-size: 18px !important;
+    width: 18px !important;
+    height: 18px !important;
+    line-height: 18px !important;
+    margin-right: 10px !important;
+    color: #64748b;
     flex-shrink: 0;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
     transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), color 0.2s ease !important;
+    vertical-align: middle !important;
   }
 
   .hide-menu,
@@ -67,6 +85,15 @@
     line-height: 1.2 !important;
     letter-spacing: -0.1px !important;
     color: #f1f5f9 !important;
+  .hide-menu {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex-grow: 1;
+    line-height: 1.25;
   }
 
   .arrow-icon mat-icon {

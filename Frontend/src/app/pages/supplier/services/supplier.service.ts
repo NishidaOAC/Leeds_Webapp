@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
@@ -8,9 +8,8 @@ import { environment } from '../../../../environments/environment';
 export class SupplierService {
 
 
-   private baseUrl = `${environment.apiUrl}/supplier`;
-
-  constructor(private http: HttpClient) {}
+  private baseUrl = `${environment.apiUrl}/supplier`;
+  private http = inject(HttpClient);
 
 
 registerSupplier(formData: FormData): Observable<any> {
@@ -77,7 +76,7 @@ updateSupplier(id: number, formData: FormData): Observable<any> {
 
 // Inside your SupplierService class
 sendEmailReminder(payload: any) {
-  // Replace this.apiUrl with your microservice URL (e.g., http://localhost:3005/api/supplier)
+  // Replace this.apiUrl with your microservice URL (e.g., http://localhost:3004/api/supplier)
   return this.http.post(`${this.baseUrl}/send-reminder`, payload);
 }
 

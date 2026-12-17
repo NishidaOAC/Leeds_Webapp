@@ -52,7 +52,8 @@ export class CompanyComponent {
   loading = true;
   dataSource1 = new MatTableDataSource<any>([]);
   displayedColumns1 = ['company', 'person', 'email', 'website', 'actions'];
-  constructor(private ps: CompanyService, private router: Router) {}
+  private ps = inject(CompanyService);
+  private router = inject(Router);
 
 
   ngOnInit() {

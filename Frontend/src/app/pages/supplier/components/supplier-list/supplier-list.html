@@ -6,6 +6,7 @@
       <p>Dispatching Email Notice...</p>
     </div>
   </div>
+  }
 }
 
 <div class="listing-page-container">
@@ -50,6 +51,24 @@
       </div>
     </div>
 
+    <!-- Table Container Card -->
+    <div class="erp-card shadow-sm">
+      @if (!loading) {
+      <div class="table-responsive">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th scope="col">Supplier Identity</th>
+              <th scope="col">Registry ID</th>
+              <th scope="col">Approval Logic</th>
+              <th scope="col">Validity</th>
+              <th scope="col">Certifications</th>
+              <th scope="col" class="text-right">Management</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (s of suppliers; track s.id ?? $index) {
+            <tr>
     <!-- Table Scroll Container -->
     <div class="table-scroll-wrapper">
       <table class="modern-table">
@@ -108,6 +127,16 @@
                 </div>
               </td>
 
+              <!-- Certifications Badges -->
+              <td>
+                <div class="doc-pill-container">
+                  @for (doc of s.Documents; track doc.id ?? $index) {
+                  <span class="erp-pill">
+                    <i class="bi bi-file-earmark-pdf"></i>
+                    {{ doc.documentType === 'QUALITY_CERT' ? doc.fileName : doc.documentType }}
+                  </span>
+                  }
+                </div>
               <!-- Certifications -->
               <td class="certs-cell">
                 @if (s.Documents?.length) {

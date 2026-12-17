@@ -2,7 +2,7 @@ const OnboardingStatus = require("./OnboardingStatus.js");
 const Supplier = require("./supplier.model.js");
 const SupplierDocument = require("./supplierDocument.model");
 
-// 1. Documents Association
+
 Supplier.hasMany(SupplierDocument, { 
   foreignKey: 'supplier_id', 
   as: 'Documents' 
@@ -22,4 +22,4 @@ OnboardingStatus.hasMany(Supplier, {
     foreignKey: 'onboarding_status_id' 
 });
 
-module.exports = { Supplier, SupplierDocument, OnboardingStatus }; // Export Status too!
+module.exports = { Supplier, SupplierDocument, OnboardingStatus };

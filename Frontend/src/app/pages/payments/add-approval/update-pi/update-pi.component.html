@@ -393,7 +393,8 @@
           
           <form [formGroup]="piForm" enctype="multipart/form-data">
             <div formArrayName="url">
-              <div *ngFor="let uploadForm of doc().controls; let i = index" [formGroupName]="i" class="form-instance">
+              @for (uploadForm of doc().controls; track uploadForm; let i = $index) {
+              <div [formGroupName]="i" class="form-instance">
                 <div class="row" style="margin-top: 20px;">
                   <div class="col">
                     <mat-form-field class="w-100" appearance="outline">
@@ -402,38 +403,39 @@
                     </mat-form-field>
                   </div>
 
-                  <ng-container *ngIf="!imageUrl[i] && !newImageUrl[i]">
-                    <div class="col">
-                      <input type="file" class="file-input" hidden #fileInput (change)="onFileSelected($event, i)">
-                      <mat-icon class="file-upload-icon" (click)="fileInput.click()">cloud_upload</mat-icon>
-                      <p class="file-upload-text" (click)="fileInput.click()">Browse file to upload</p>
-                    </div>
-                  </ng-container>
+                  @if (!imageUrl[i] && !newImageUrl[i]) {
+                  <div class="col">
+                    <input type="file" class="file-input" hidden #fileInput (change)="onFileSelected($event, i)">
+                    <mat-icon class="file-upload-icon" (click)="fileInput.click()">cloud_upload</mat-icon>
+                    <p class="file-upload-text" (click)="fileInput.click()">Browse file to upload</p>
+                  </div>
+                  }
 
-                  <ng-container *ngIf="imageUrl[i] && !newImageUrl[i]">
-                    <div class="col">
-                      <div fxLayout="row" fxLayoutGap="16px" fxLayoutAlign="center center">
-                        <iframe [src]="imageUrl[i].url | safe" width="100%" height="300px"></iframe>
-                        <mat-icon style="color: red;" (click)="onDeleteUploadedImage(imageUrl[i].url, i)">delete</mat-icon>
-                      </div>
+                  @if (imageUrl[i] && !newImageUrl[i]) {
+                  <div class="col">
+                    <div fxLayout="row" fxLayoutGap="16px" fxLayoutAlign="center center">
+                      <iframe [src]="imageUrl[i].url | safe" width="100%" height="300px"></iframe>
+                      <mat-icon style="color: red;" (click)="onDeleteUploadedImage(imageUrl[i].url, i)">delete</mat-icon>
                     </div>
-                  </ng-container>
+                  </div>
+                  }
 
-                  <ng-container *ngIf="!imageUrl[i] && newImageUrl[i]">
-                    <div class="col">
-                      <div fxLayout="row" fxLayoutGap="16px" fxLayoutAlign="center center">
-                        <iframe [src]="newImageUrl[i] | safe" width="100%" height="300px"></iframe>
-                      </div>
+                  @if (!imageUrl[i] && newImageUrl[i]) {
+                  <div class="col">
+                    <div fxLayout="row" fxLayoutGap="16px" fxLayoutAlign="center center">
+                      <iframe [src]="newImageUrl[i] | safe" width="100%" height="300px"></iframe>
                     </div>
-                  </ng-container>
+                  </div>
+                  }
 
-                  <ng-container *ngIf="!newImageUrl[i] && !imageUrl[i]">
-                    <button mat-icon-button color="warn" type="button" (click)="removeData(i)">
-                      <mat-icon>remove_circle</mat-icon>
-                    </button>
-                  </ng-container>
+                  @if (!newImageUrl[i] && !imageUrl[i]) {
+                  <button mat-icon-button color="warn" type="button" (click)="removeData(i)">
+                    <mat-icon>remove_circle</mat-icon>
+                  </button>
+                  }
                 </div>
               </div>
+              }
 
               <button mat-raised-button color="primary" (click)="addDoc()" [disabled]="!isImageUploaded()">New Doc</button>
             </div>

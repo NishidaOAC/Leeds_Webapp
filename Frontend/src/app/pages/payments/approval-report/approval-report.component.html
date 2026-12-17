@@ -38,23 +38,27 @@
       </div>
     </div>
 
-    <!-- Filters Sub-toolbar -->
-    <div class="report-filters-bar">
-      <mat-form-field appearance="outline" class="filter-field" subscriptSizing="dynamic">
-        <mat-label>Team Wise</mat-label>
-        <mat-select [(value)]="teamId" (selectionChange)="getTeamWise($event)" [disabled]="isTeamDisabled || isDisabled">
-          <mat-option *ngFor="let item of teams" [value]="item.id">
-            {{ item.teamName }}
-          </mat-option>
-        </mat-select>
-      </mat-form-field>
+          <div class="filter-col">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Team Wise</mat-label>
+              <mat-select [(value)]="teamId" (selectionChange)="getTeamWise($event)" [disabled]="isTeamDisabled || isDisabled">
+                @for (item of teams; track item.id ?? $index) {
+                <mat-option [value]="item.id">
+                  {{ item.teamName }}
+                </mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
 
       <mat-form-field appearance="outline" class="filter-field" subscriptSizing="dynamic">
         <mat-label>Added By</mat-label>
         <mat-select [(value)]="addedBy" #id (selectionChange)="getAdded(id.value)" [disabled]="isTeamDisabled">
-          <mat-option *ngFor="let item of Users" [value]="item.id">
+                @for (item of Users; track item.id ?? $index) {
+          <mat-option [value]="item.id">
             {{ item.name }}
           </mat-option>
+                }
         </mat-select>
       </mat-form-field>
 

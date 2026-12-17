@@ -2,9 +2,16 @@ import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { SupplierService } from '../services/supplier.service';
+import { SupplierService } from '../../services/supplier.service';
 import { MatDialog } from '@angular/material/dialog';
-import { Confirmdeletedialog } from '../../common/confirmdeletedialog/confirmdeletedialog';
+import { MatCardModule } from '@angular/material/card';
+import { MatTableModule } from '@angular/material/table';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { Confirmdeletedialog } from '../../../common/confirmdeletedialog/confirmdeletedialog';
 
 export interface Document {
   id: string;
@@ -20,11 +27,24 @@ export interface Document {
 @Component({
   selector: 'app-supplier-documents',
   standalone: true,
-  imports: [CommonModule, RouterModule], 
+  imports: [
+    CommonModule,
+    RouterModule,
+    MatCardModule,
+    MatTableModule,
+    MatButtonModule,
+    MatIconModule,
+    MatDividerModule,
+    MatProgressSpinnerModule,
+    MatTooltipModule
+  ],
   templateUrl: './supplier-documents.html',
   styleUrl: './supplier-documents.scss',
 })
 export class SupplierDocuments implements OnInit {
+  displayedRefColumns: string[] = ['index', 'companyName', 'email', 'phone', 'response'];
+  displayedDocColumns: string[] = ['documentType', 'fileName', 'meta', 'validTo', 'actions'];
+
   role: string = '';
     ngOnInit(): void {
        const id = this.route.snapshot.paramMap.get('id');
@@ -35,11 +55,10 @@ export class SupplierDocuments implements OnInit {
     const storedUser = localStorage.getItem('user');
     if (storedUser) {
       const user = JSON.parse(storedUser);
-      this.role = user.power; // Corresponds to Sequelize ENUM: 'QualityAdmin', 'Admin', etc.
+      this.role = user.power;
     }
   }
 
-  // Only users with power === 'QualityAdmin' get full edit/delete privileges
   get isQualityAdmin(): boolean {
     return this.role === 'QualityAdmin';
   }
@@ -52,11 +71,9 @@ export class SupplierDocuments implements OnInit {
   selectedDocName: string = '';
   isPdf: boolean = false;
 
-  constructor(
-    private route: ActivatedRoute,
-    private supplierService: SupplierService,
-    private sanitizer: DomSanitizer
-  ) {}
+  private route = inject(ActivatedRoute);
+  private supplierService = inject(SupplierService);
+  private sanitizer = inject(DomSanitizer);
 
 
 
@@ -75,7 +92,7 @@ export class SupplierDocuments implements OnInit {
     });
   }
 
-  // --- HELPER METHODS FOR TRADE REFS ---
+
   isJson(str: string | undefined): boolean {
     if (!str || str.trim() === '') return false;
     try {
@@ -128,24 +145,20 @@ previewDoc(documentId: string, fileName: string) {
 
 private dialog = inject(MatDialog);
 deleteDocument(docId: number | string): void {
-    // Find document name for the dialog text display
     const docToDelete = this.documents.find(doc => doc.id === docId);
     const fileName = docToDelete ? docToDelete.fileName : 'this document';
-
-    // 1. Open Material Dialog
     const dialogRef = this.dialog.open(Confirmdeletedialog, {
       width: '400px',
       data: { name: fileName }
     });
 
-    // 2. Listen to user response
+  
     dialogRef.afterClosed().subscribe((confirmed: boolean) => {
       if (confirmed) {
         this.loading = true;
 
         this.supplierService.deleteSupplierDocument(docId).subscribe({
           next: () => {
-            // Remove deleted item from local array
             this.documents = this.documents.filter(doc => doc.id !== docId);
             this.loading = false;
           },
@@ -158,18 +171,7 @@ deleteDocument(docId: number | string): void {
     });
   }
   
-  previewDocy(docId: string, fileName: string): void {
-    this.supplierService.viewDocument(docId).subscribe({
-      next: (res: any) => {
-        this.selectedDocName = fileName;
-        this.isPdf = fileName.toLowerCase().endsWith('.pdf');
-        this.selectedDocUrl = this.isPdf 
-          ? this.sanitizer.bypassSecurityTrustResourceUrl(res.url) 
-          : res.url;
-      },
-      error: (err) => console.error('Error previewing document', err)
-    });
-  }
+
 
   openUploadModal(): void {}
   closePreview(): void { this.selectedDocUrl = null; }

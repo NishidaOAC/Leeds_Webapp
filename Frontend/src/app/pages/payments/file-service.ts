@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { HttpClient, HttpEventType, HttpHeaders } from '@angular/common/http';
 import { catchError, EMPTY, Observable, of, switchMap, throwError } from 'rxjs';
@@ -8,8 +8,7 @@ import { catchError, EMPTY, Observable, of, switchMap, throwError } from 'rxjs';
 })
 export class FileService {
   url = `${environment.apiUrl}/file`;
-  
-  constructor(private _http:HttpClient) { }
+  private _http = inject(HttpClient);
 
   uploadInvoice(formData: FormData): Observable<any> {
     const headers = new HttpHeaders({

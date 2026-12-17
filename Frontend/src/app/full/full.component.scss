@@ -49,6 +49,92 @@ mat-nav-list.sidebar-list,
   margin-bottom: 0 !important;
 }
 
+  /* Nav Item Styling (Pill hover effect & bright text) */
+  .menu-list-item {
+    padding: 0 10px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    display: flex !important;
+    align-items: center !important;
+    border-radius: 8px !important;
+    margin-bottom: 4px !important;
+    color: #94a3b8 !important;
+    transition: all 0.2s ease-in-out !important;
+
+    .mdc-list-item__content {
+      display: flex !important;
+      align-items: center !important;
+      width: 100% !important;
+      padding: 0 !important;
+    }
+
+    .mdc-list-item__primary-text,
+    .mat-mdc-list-item-unscoped-content {
+      display: flex !important;
+      align-items: center !important;
+      width: 100% !important;
+      line-height: 1 !important;
+    }
+
+    .routeIcon,
+    mat-icon {
+      font-size: 18px !important;
+      width: 18px !important;
+      height: 18px !important;
+      line-height: 18px !important;
+      margin-right: 10px !important;
+      color: #38bdf8 !important; /* Vibrant Cyan/Blue Icons */
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      flex-shrink: 0 !important;
+      transition: transform 0.2s ease;
+    }
+
+    .hide-menu {
+      font-size: 12px !important;
+      font-weight: 500 !important;
+      line-height: 1.25 !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      flex-grow: 1 !important;
+      color: #cbd5e1 !important;
+    }
+
+    /* Hover State */
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.08) !important;
+      color: #ffffff !important;
+
+      span {
+        color: #ffffff !important;
+      }
+
+      mat-icon {
+        transform: scale(1.1);
+        color: #60a5fa !important;
+      }
+    }
+
+    /* Active Nav Link Styling */
+    &.active,
+    &.active-link {
+      background-color: #2563eb !important; /* Royal Blue highlight */
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35) !important;
+
+      span {
+        color: #ffffff !important;
+        font-weight: 600 !important;
+      }
+
+      mat-icon {
+        color: #ffffff !important;
+      }
+    }
+  }
+}
+
 .flex-layout {
   display: flex;
   flex-direction: column;

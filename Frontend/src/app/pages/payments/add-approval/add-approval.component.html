@@ -162,18 +162,22 @@
                 <!-- <mat-autocomplete #autoCustomer="matAutocomplete" (optionSelected)="patch($event.option.value,'cust')"> -->
                 <mat-autocomplete #autoCustomer="matAutocomplete" [displayWith]="displayFn"
                   (optionSelected)="patch($event.option.value,'cust')">
-                  <mat-option *ngFor="let suggestion of filteredCustomers" [value]="suggestion">
+                  @for (suggestion of filteredCustomers; track suggestion.id ?? $index) {
+                  <mat-option [value]="suggestion">
                     <div class="suggestion-item">
                       <mat-icon>business_center</mat-icon>
                       <span>{{ suggestion.companyName }}</span>
                     </div>
                   </mat-option>
-                  <mat-option *ngIf="filteredCustomers.length === 0" [value]="'add'" (click)="add('cust')">
+                  }
+                  @if (filteredCustomers.length === 0) {
+                  <mat-option [value]="'add'" (click)="add('cust')">
                     <div class="add-new-option">
                       <mat-icon>add_circle</mat-icon>
                       <span>ADD NEW CUSTOMER</span>
                     </div>
                   </mat-option>
+                  }
                 </mat-autocomplete>
               </mat-form-field>
               }
@@ -241,9 +245,11 @@
               <mat-form-field appearance="outline" class="form-field">
                 <mat-label>Authorize Manager</mat-label>
                 <mat-select formControlName="amId">
-                  <mat-option *ngFor="let item of AMList" [value]="item.id">
+                  @for (item of AMList; track item.id ?? $index) {
+                  <mat-option [value]="item.id">
                     {{item.name}}
                   </mat-option>
+                  }
                 </mat-select>
                 <mat-icon matPrefix>verified_user</mat-icon>
               </mat-form-field>
@@ -253,9 +259,11 @@
               <mat-form-field appearance="outline" class="form-field">
                 <mat-label>Key Account Manager</mat-label>
                 <mat-select formControlName="kamId">
-                  <mat-option *ngFor="let item of kam" [value]="item.id">
+                  @for (item of kam; track item.id ?? $index) {
+                  <mat-option [value]="item.id">
                     {{item.name}}
                   </mat-option>
+                  }
                 </mat-select>
                 <mat-icon matPrefix>supervisor_account</mat-icon>
               </mat-form-field>
@@ -266,9 +274,11 @@
               <mat-form-field appearance="outline" class="form-field">
                 <mat-label>Manager</mat-label>
                 <mat-select formControlName="amId">
-                  <mat-option *ngFor="let item of AMList" [value]="item.id">
+                  @for (item of AMList; track item.id ?? $index) {
+                  <mat-option [value]="item.id">
                     {{item.name}}
                   </mat-option>
+                  }
                 </mat-select>
                 <mat-icon matPrefix>admin_panel_settings</mat-icon>
               </mat-form-field>
@@ -279,9 +289,11 @@
               <mat-form-field appearance="outline" class="form-field">
                 <mat-label>Key Account Manager</mat-label>
                 <mat-select formControlName="kamId">
-                  <mat-option *ngFor="let item of kam" [value]="item.id">
+                  @for (item of kam; track item.id ?? $index) {
+                  <mat-option [value]="item.id">
                     {{item.name}}
                   </mat-option>
+                  }
                 </mat-select>
                 <mat-icon matPrefix>person_search</mat-icon>
               </mat-form-field>
@@ -291,9 +303,11 @@
               <mat-form-field appearance="outline" class="form-field">
                 <mat-label>Accountant</mat-label>
                 <mat-select formControlName="accountantId">
-                  <mat-option *ngFor="let item of AccountantList" [value]="item.id">
+                  @for (item of AccountantList; track item.id ?? $index) {
+                  <mat-option [value]="item.id">
                     {{item.name}}
                   </mat-option>
+                  }
                 </mat-select>
                 <mat-icon matPrefix>account_balance_wallet</mat-icon>
               </mat-form-field>
@@ -448,6 +462,7 @@
                 </div>
               </div>
             </div>
+            }
 
             <!-- Add Document Button -->
             <div class="add-doc-wrapper">

@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { User } from './users-list/user.model';
@@ -8,9 +8,8 @@ import { User } from './users-list/user.model';
   providedIn: 'root',
 })
 export class UsersServices {
-    private apiUrl = `${environment.apiUrl}/auth`; // ✅ Gateway URL
-
-  constructor(private http: HttpClient) {}
+  private apiUrl = `${environment.apiUrl}/auth`; // ✅ Gateway URL
+  private http = inject(HttpClient);
 
   getUserByRoleName(roleName: string): Observable<User[]> {
     return this.http.get<User[]>(`${this.apiUrl}/findbyroleName/${roleName}`);

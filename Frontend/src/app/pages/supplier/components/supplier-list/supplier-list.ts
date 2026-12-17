@@ -2,9 +2,9 @@ import { Component, inject, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router'; 
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser'; 
-import { SupplierService } from '../services/supplier.service';
+import { SupplierService } from '../../services/supplier.service';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { Confirmdeletedialog } from '../../common/confirmdeletedialog/confirmdeletedialog';
+import { Confirmdeletedialog } from '../../../common/confirmdeletedialog/confirmdeletedialog';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { EmailPreviewDialog } from '../email-preview-dialog/email-preview-dialog';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -56,24 +56,14 @@ export class SupplierList implements OnInit {
   // Preview Panel State
   selectedDocUrl: SafeResourceUrl | string | null = null;
   selectedDocName: string = '';
-  selectedSupplierId: string | null = null; // Track which row is "Active"
+  selectedSupplierId: string | null = null; 
   isPdf: boolean = false;
   isPreviewLoading: boolean = false;
-
-  // Pagination/Search State
   currentPage = 1;
   pageSize = 10;
   totalItems = 0;
   searchTerm = '';
-
-  // ADD THIS LINE HERE:
   protected Math = Math;
-
-
-
-  // Pagination/Search State
-
-
   private supplierService = inject(SupplierService);
   private sanitizer = inject(DomSanitizer);
   private router = inject(Router);
@@ -89,18 +79,17 @@ export class SupplierList implements OnInit {
     const storedUser = localStorage.getItem('user');
     if (storedUser) {
       const user = JSON.parse(storedUser);
-      this.role = user.power; // Corresponds to Sequelize ENUM: 'QualityAdmin', 'Admin', etc.
+      this.role = user.power; 
     }
   }
 
-  // Only users with power === 'QualityAdmin' get full edit/delete privileges
-  get isQualityAdmin(): boolean {
+    get isQualityAdmin(): boolean {
     return this.role === 'QualityAdmin';
   }
 
 onPageChange(event: PageEvent): void {
-  this.currentPage = event.pageIndex + 1; // MatPaginator is 0-indexed, your backend is 1-indexed
-  this.pageSize = event.pageSize;         // Updates the current limit count
+  this.currentPage = event.pageIndex + 1; 
+  this.pageSize = event.pageSize;        
   this.loadSuppliers();
 }
 
@@ -120,23 +109,24 @@ sendReminder(supplier: any) {
   this.sendingEmail = true; 
 
   // 2. Fetch the HTML template string from your Express backend preview API
+  this.loading = true; 
   this.supplierService.getEmailPreview(payload).subscribe({
     next: (res: any) => {
       this.sendingEmail = false; // Turn off email loading overlay
 
       // 3. Open the preview window using the HTML string returned by the server
+      this.loading = false;
       const dialogRef = this.dialog.open(EmailPreviewDialog, {
         width: '680px',
         data: {
           ...payload,
-          serverCompiledHtml: res.html // Dynamic HTML from step 1
+          serverCompiledHtml: res.html 
         }
       });
-
-      // 4. Handle dialog confirmation behavior
       dialogRef.afterClosed().subscribe(isConfirmed => {
         if (isConfirmed) {
           this.sendingEmail = true; // Show loading overlay while the backend routes through SMTP
+          this.loading = true; 
 
           this.supplierService.sendEmailReminder(payload).subscribe({
             next: () => {
@@ -170,6 +160,9 @@ clearSearch(input: HTMLInputElement): void {
   this.currentPage = 1;
   this.loadSuppliers();
 }
+    this.currentPage = 1;
+    this.loadSuppliers();
+  }
   
   changePage(newPage: number) {
     this.currentPage = newPage;
@@ -186,16 +179,14 @@ loadCurrentMonthExpiries(): void {
       console.log("suppliersssssss",this.suppliers);
       
       console.log('Current month expiries:', res);
-      this.urgentCount = res.length; // The simplest way: just take the result count
+      this.urgentCount = res.length;
     },
     error: (err) => console.error('Error fetching expiries', err)
   });
 }
 
 
-  /**
-   * Opens the side preview panel and fetches the secure S3 URL
-   */
+ 
   previewDoc(docId: string, fileName: string, supplierId: string): void {
     // If clicking the same doc twice, toggle close
     if (this.selectedDocName === fileName && this.selectedSupplierId === supplierId) {
@@ -205,7 +196,7 @@ loadCurrentMonthExpiries(): void {
 
     this.isPreviewLoading = true;
     this.selectedDocName = fileName;
-    this.selectedSupplierId = supplierId; // Highlights the row in the UI
+    this.selectedSupplierId = supplierId; 
     this.selectedDocUrl = null; 
 
     this.supplierService.viewDocument(docId).subscribe({
@@ -244,13 +235,12 @@ this.router.navigate(['/dashboard/supplier', supplier.id]);
 
 
   onDelete(id: string, name: string): void {
-    // 1. Open the Dialog
     const dialogRef = this.dialog.open(Confirmdeletedialog, {
       width: '400px',
       data: { message: `Are you sure you want to delete ${name}?` }
     });
 
-    // 2. Listen for the result
+
     dialogRef.afterClosed().subscribe((confirmed: boolean) => {
       if (confirmed) {
         this.executeDelete(id, name);
@@ -262,7 +252,6 @@ this.router.navigate(['/dashboard/supplier', supplier.id]);
     this.supplierService.deleteSupplier(id).subscribe({
       next: () => {
         this.loadSuppliers();
-        // Show the snackbar instead of an alert
         this.showSnackbar(`Supplier ${name} deleted successfully`, 'success');
       },
       error: (err) => {
@@ -313,7 +302,6 @@ this.router.navigate(['/dashboard/supplier', supplier.id]);
 
 getCertName(supplier: any, doc: any): string {
   if (doc.documentType === 'QUALITY_CERT') {
-    // Find the certification entry where the filename matches the document filename
     const cert = supplier.certifications?.find((c: any) => c.fileName === doc.fileName);
     return cert ? cert.type : 'QC';
   }
@@ -343,7 +331,7 @@ getRefCount(refs: any): number {
     }
 }
 
-// renewal-alert.component.ts
+
 
 getUrgentCount(): number {
   if (!this.suppliers) return 0;
@@ -361,27 +349,12 @@ isNearExpiry(date: string): boolean {
     const today = new Date();
     const diff = expiry.getTime() - today.getTime();
     const days = diff / (1000 * 60 * 60 * 24);
-    return days < 30; // Mark urgent if less than 30 days
+    return days < 30;
 }
 
-// Inside your SupplierList class
+
 
 viewDocuments(supplierId: string): void {
-  // Use a relative path or the full absolute path
-  // Absolute version based on your image_a31da2.jpg and image_a31dd8.jpg:
   this.router.navigate(['/dashboard/supplier/managedocuments', supplierId]);
 }
-// getPathClass(supplier: any): string {
-//   const code = supplier?.OnboardingStatus?.code || '';
-  
-//   if (code === 'LONG_TERM' || code === 'LONG_TIME') {
-//     return 'long-term';
-//   } else if (code === 'ONE_TIME') {
-//     return 'one-time';
-//   } else if (code === 'CONDITIONAL') {
-//     return 'conditional';
-//   }
-  
-//   return '';
-// }
 }

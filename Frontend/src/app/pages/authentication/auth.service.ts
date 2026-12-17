@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { catchError, Observable, tap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -26,8 +26,7 @@ function decodeJwt(token: string): any {
 })
 export class AuthService {
   private url = `${environment.apiUrl}/auth`; // API Gateway URL
-
-  constructor(private http: HttpClient) {}
+  private http = inject(HttpClient);
 
   login(credentials: any): Observable<any> {
     return this.http.post<any>(`${this.url}/login`, credentials).pipe(

@@ -64,7 +64,7 @@ app.use((err, req, res, next) => {
 });
 
 // Start server logic
-const PORT = process.env.PORT || 3005;
+const PORT = process.env.PORT || 3004;
 
 async function startServer() {
   try {

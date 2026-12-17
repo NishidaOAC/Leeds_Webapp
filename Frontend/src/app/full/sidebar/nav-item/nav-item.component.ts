@@ -1,6 +1,7 @@
 import {
   Component,
   HostBinding,
+  inject,
   Input,
   OnChanges,
   Output,
@@ -32,7 +33,8 @@ export class AppNavItemComponent implements OnChanges, OnInit {
   @HostBinding('attr.aria-expanded') ariaExpanded = this.expanded;
   @Input() depth: any;
   role!: string;
-  constructor( public router: Router, private navService: NavService) {}
+  public router = inject(Router);
+  private navService = inject(NavService);
   ngOnInit(): void {
     const token: any = localStorage.getItem('user')
     const user = JSON.parse(token)

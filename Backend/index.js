@@ -5,11 +5,13 @@ const cors = require('cors');
 const { initScheduler } = require('./scheduler/backupTask');
 
 const app = express();
-app.use(cors({ origin: '*' }));
+
+// Allow local development and production origins with credentials
 app.use(cors({ 
-  origin: 'https://leeds.aeroassist.in', 
+  origin: (origin, callback) => callback(null, true), 
   credentials: true 
 }));
+
 const AUTH_URL = process.env.AUTH_SERVICE_URL || 'http://localhost:3001';
 const INVOICE_URL = process.env.INVOICE_SERVICE_URL || 'http://localhost:3002';
 const FILE_URL = process.env.FILE_SERVICE_URL || 'http://localhost:3003';

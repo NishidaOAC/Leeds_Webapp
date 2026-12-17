@@ -4,6 +4,8 @@ const AuthController = require('../controllers/authController');
 const UserController = require('../controllers/user.controller');
 const { authenticateToken } = require('../middleware/auth');
 const rateLimit = require('express-rate-limit');
+const { getPublicKey, getJwks } = require('../utils/keyUtils');
+const ssoController = require('../controllers/ssoController');
 
 // Rate limiting for auth endpoints
 const authLimiter = rateLimit({
@@ -12,7 +14,27 @@ const authLimiter = rateLimit({
   message: 'Too many attempts, please try again later'
 });
 
+// RS256 Public Key and JWKS endpoints (for downstream microservices & token verification)
+router.get('/public-key', (req, res) => {
+  try {
+    const pubKey = getPublicKey();
+    res.type('text/plain').send(pubKey);
+  } catch (err) {
+    res.status(500).json({ success: false, message: 'Could not load public key' });
+  }
+});
+
+router.get('/.well-known/jwks.json', (req, res) => {
+  try {
+    const jwks = getJwks();
+    res.json(jwks);
+  } catch (err) {
+    res.status(500).json({ success: false, message: 'Could not generate JWKS' });
+  }
+});
+
 // Public routes
+router.post('/sso/redeem', ssoController.redeem);
 router.post('/register', AuthController.register);
 router.post('/login', (req, res, next) => {
   next();

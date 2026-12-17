@@ -29,6 +29,7 @@ services:
     environment:
       DB_HOST: postgres-auth
       DB_PORT: 5432
+      AEROHR_SSO_REDEEM_URL: ${AEROHR_SSO_REDEEM_URL:-http://host.docker.internal:4000/api/auth/sso/redeem}
     depends_on:
       - postgres-auth
 

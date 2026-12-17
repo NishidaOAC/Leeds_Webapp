@@ -1,27 +1,42 @@
-<div class="page-container" fxLayout="column" fxLayoutAlign="start stretch">
-  <mat-card class="cardWithShadow invoice-card">
-    <mat-card-content>
-      <div class="card-header">
-        <div class="header-content">
-          <div class="title-section">
-            <mat-icon class="title-icon">receipt</mat-icon>
-            <mat-card-title class="title-text">Invoices Approval</mat-card-title>
-          </div>
+<div class="listing-page-container">
+  <div class="listing-card mat-elevation-z2">
+    <!-- Table Header Toolbar -->
+    <div class="table-toolbar">
+      <div class="toolbar-left">
+        <div class="table-title">
+          <mat-icon class="title-icon">bar_chart</mat-icon>
+          <h2>Invoices Approval Report</h2>
         </div>
+        <span class="count-pill">{{ totalItems }} Total</span>
       </div>
 
-      <!-- Filters Toolbar - 2 Rows Layout -->
-      <div class="filters-toolbar">
-        <!-- Row 1: Filters -->
-        <div class="filters-row">
-          <div class="filter-col">
-            <mat-form-field appearance="outline" class="full-width">
-              <mat-label>Invoice No.</mat-label>
-              <input matInput type="search" placeholder="Search by Invoice No." 
-                    (keyup)="applyFilter($event)" />
-              <mat-icon matSuffix>search</mat-icon>
-            </mat-form-field>
-          </div>
+      <div class="toolbar-right">
+        <div class="search-box">
+          <mat-icon class="search-icon">search</mat-icon>
+          <input
+            #searchInput
+            type="text"
+            placeholder="Search by Invoice No..."
+            [value]="filterValue || ''"
+            (keyup)="applyFilter($event)"
+          />
+          @if (filterValue) {
+            <button type="button" class="clear-btn" (click)="clearSearch(searchInput)" matTooltip="Clear search">
+              <mat-icon>close</mat-icon>
+            </button>
+          }
+        </div>
+
+        <button
+          type="button"
+          class="btn-toolbar-cta"
+          (click)="makeExcel()"
+          matTooltip="Download filtered report as Excel">
+          <mat-icon>download</mat-icon>
+          <span>Export Excel</span>
+        </button>
+      </div>
+    </div>
 
           <div class="filter-col">
             <mat-form-field appearance="outline" class="full-width">
@@ -36,248 +51,154 @@
             </mat-form-field>
           </div>
 
-          <div class="filter-col">
-            <mat-form-field appearance="outline" class="full-width">
-              <mat-label>Added By</mat-label>
-              <mat-select [(value)]="addedBy" #id (selectionChange)="getAdded(id.value)" [disabled]="isTeamDisabled">
+      <mat-form-field appearance="outline" class="filter-field" subscriptSizing="dynamic">
+        <mat-label>Added By</mat-label>
+        <mat-select [(value)]="addedBy" #id (selectionChange)="getAdded(id.value)" [disabled]="isTeamDisabled">
                 @for (item of Users; track item.id ?? $index) {
-                <mat-option [value]="item.id">
-                  {{ item.name }}
-                </mat-option>
+          <mat-option [value]="item.id">
+            {{ item.name }}
+          </mat-option>
                 }
-              </mat-select>
-            </mat-form-field>
-          </div>
-        </div>
+        </mat-select>
+      </mat-form-field>
 
-        <!-- Row 2: More Filters + Button -->
-        <div class="filters-row">
-          <div class="filter-col">
-            <mat-form-field appearance="outline" class="full-width">
-              <mat-label>Status</mat-label>
-              <mat-select (selectionChange)="getStatus($event)">
-                <mat-option value="">All Status</mat-option>
-                <mat-option value="GENERATED">Generated</mat-option>
-                <mat-option value="KAM VERIFIED">KAM Verified</mat-option>
-                <mat-option value="KAM REJECTED">KAM Rejected</mat-option>
-                <mat-option value="AM VERIFIED">AM Verified</mat-option>
-                <mat-option value="AM REJECTED">AM Rejected</mat-option>
-                <mat-option value="BANK SLIP ISSUED">Bank Slip Issued</mat-option>
-                <mat-option value="CARD PAYMENT SUCCESS">Card Payment Success</mat-option>
-              </mat-select>
-            </mat-form-field>
-          </div>
+      <mat-form-field appearance="outline" class="filter-field" subscriptSizing="dynamic">
+        <mat-label>Status</mat-label>
+        <mat-select (selectionChange)="getStatus($event)">
+          <mat-option value="">All Status</mat-option>
+          <mat-option value="GENERATED">Generated</mat-option>
+          <mat-option value="KAM VERIFIED">KAM Verified</mat-option>
+          <mat-option value="KAM REJECTED">KAM Rejected</mat-option>
+          <mat-option value="AM VERIFIED">AM Verified</mat-option>
+          <mat-option value="AM REJECTED">AM Rejected</mat-option>
+          <mat-option value="BANK SLIP ISSUED">Bank Slip Issued</mat-option>
+          <mat-option value="CARD PAYMENT SUCCESS">Card Payment Success</mat-option>
+        </mat-select>
+      </mat-form-field>
 
-          <div class="filter-col">
-            <mat-form-field appearance="outline" class="full-width">
-              <mat-label>Date Range</mat-label>
-              <mat-date-range-input [rangePicker]="dateRangePicker">
-                <input matStartDate placeholder="Start date" (dateChange)="onDateChange('start', $event)">
-                <input matEndDate placeholder="End date" (dateChange)="onDateChange('end', $event)">
-              </mat-date-range-input>
-              <mat-datepicker-toggle matSuffix [for]="dateRangePicker"></mat-datepicker-toggle>
-              <mat-date-range-picker #dateRangePicker></mat-date-range-picker>
-            </mat-form-field>
-          </div>
+      <mat-form-field appearance="outline" class="filter-field filter-date" subscriptSizing="dynamic">
+        <mat-label>Date Range</mat-label>
+        <mat-date-range-input [rangePicker]="dateRangePicker">
+          <input matStartDate placeholder="Start date" (dateChange)="onDateChange('start', $event)">
+          <input matEndDate placeholder="End date" (dateChange)="onDateChange('end', $event)">
+        </mat-date-range-input>
+        <mat-datepicker-toggle matSuffix [for]="dateRangePicker"></mat-datepicker-toggle>
+        <mat-date-range-picker #dateRangePicker></mat-date-range-picker>
+      </mat-form-field>
+    </div>
 
-          <!-- Export Button Column -->
-          <div class="filter-col filter-col-button">
-            <div class="button-container">
-              <button mat-raised-button color="primary" (click)="makeExcel()" class="export-button">
-                <mat-icon class="export-icon">download</mat-icon>
-                Export Excel
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+    <!-- Table Scroll Container -->
+    <div class="table-scroll-wrapper">
+      <table class="modern-table">
+        <thead>
+          <tr>
+            <th scope="col">Entry No</th>
+            <th scope="col">Sales Executive</th>
+            <th scope="col">KAM</th>
+            <th scope="col">Manager</th>
+            <th scope="col">Accountant</th>
+            <th scope="col" class="th-center">Status</th>
+          </tr>
+        </thead>
 
-      <!-- Table Section -->
-      <div class="table-section">
-        <!-- Loading Overlay -->
-        @if(isLoading){
-          <div class="loader-overlay">
-            <div class="loader-container">
-              <mat-progress-spinner mode="indeterminate" diameter="50" color="accent"></mat-progress-spinner>
-              <p class="loading-text">Loading invoices...</p>
-            </div>
-          </div>
-        }
+        <tbody>
+          @for (invoice of invoices; track invoice.id || $index) {
+            <tr class="data-row clickable" [routerLink]="['/dashboard/payments/open', invoice.id]">
+              <!-- Entry No -->
+              <td>
+                <span class="entry-no-pill">
+                  <mat-icon class="pill-icon">tag</mat-icon>
+                  <span>{{ invoice.piNo || 'N/A' }}</span>
+                </span>
+              </td>
 
-        <div class="table-container">
-          <table class="invoices-table">
-            <thead>
-              <tr class="table-header-row">
-                <th class="table-header">
-                  <div class="header-content">
-                    <span>Invoice No.</span>
-                    <mat-icon class="sort-icon">unfold_more</mat-icon>
+              <!-- Sales Executive -->
+              <td>
+                @if (invoice.salesPerson?.name) {
+                  <div class="person-chip" [matTooltip]="invoice.salesPerson.name">
+                    <span class="avatar-circle avatar-sp">{{ getInitials(invoice.salesPerson.name) }}</span>
+                    <span class="person-name">{{ invoice.salesPerson.name }}</span>
                   </div>
-                </th>
-                <th class="table-header">
-                  <div class="header-content">
-                    <span>Sales Executive</span>
-                    <mat-icon class="sort-icon">unfold_more</mat-icon>
+                } @else {
+                  <span class="unassigned-text">—</span>
+                }
+              </td>
+
+              <!-- KAM -->
+              <td>
+                @if (invoice.kam?.name) {
+                  <div class="person-chip" [matTooltip]="invoice.kam.name">
+                    <span class="avatar-circle avatar-kam">{{ getInitials(invoice.kam.name) }}</span>
+                    <span class="person-name">{{ invoice.kam.name }}</span>
                   </div>
-                </th>
-                <th class="table-header">
-                  <div class="header-content">
-                    <span>KAM</span>
-                    <mat-icon class="sort-icon">unfold_more</mat-icon>
+                } @else {
+                  <span class="unassigned-text">—</span>
+                }
+              </td>
+
+              <!-- Manager -->
+              <td>
+                @if (invoice.am?.name) {
+                  <div class="person-chip" [matTooltip]="invoice.am.name">
+                    <span class="avatar-circle avatar-am">{{ getInitials(invoice.am.name) }}</span>
+                    <span class="person-name">{{ invoice.am.name }}</span>
                   </div>
-                </th>
-                <th class="table-header">
-                  <div class="header-content">
-                    <span>Manager</span>
-                    <mat-icon class="sort-icon">unfold_more</mat-icon>
+                } @else {
+                  <span class="unassigned-text">—</span>
+                }
+              </td>
+
+              <!-- Accountant -->
+              <td>
+                @if (invoice.accountant?.name) {
+                  <div class="person-chip" [matTooltip]="invoice.accountant.name">
+                    <span class="avatar-circle avatar-ma">{{ getInitials(invoice.accountant.name) }}</span>
+                    <span class="person-name">{{ invoice.accountant.name }}</span>
                   </div>
-                </th>
-                <th class="table-header">
-                  <div class="header-content">
-                    <span>Accountant</span>
-                    <mat-icon class="sort-icon">unfold_more</mat-icon>
-                  </div>
-                </th>
-                <th class="table-header">
-                  <div class="header-content">
-                    <span>Status</span>
-                  </div>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (invoice of invoices; track invoice.id) {
-                <tr class="table-row" 
-                    [routerLink]="['/login/viewApproval/viewinvoices/', invoice.id]">
-                  
-                  <!-- Invoice No Cell -->
-                  <td class="table-cell invoice-no-cell">
-                    <div class="invoice-no-content">
-                      <mat-icon class="invoice-icon">receipt</mat-icon>
-                      <span class="invoice-no">{{invoice.piNo || 'N/A'}}</span>
-                    </div>
-                  </td>
+                } @else {
+                  <span class="unassigned-text">—</span>
+                }
+              </td>
 
-                  <!-- Sales Executive Cell -->
-                  <td class="table-cell">
-                    <div class="user-cell">
-                      <div class="avatar-placeholder sales-executive">
-                        {{ invoice.salesPerson?.name?.charAt(0) || 'S' }}
-                      </div>
-                      <div class="user-info">
-                        <span class="user-name">{{ invoice.salesPerson?.name || 'N/A' }}</span>
-                        <!-- <span class="user-role">{{ invoice.salesPerson?.abbreviation || 'SE' }}</span> -->
-                      </div>
-                    </div>
-                  </td>
-
-                  <!-- KAM Cell -->
-                  <td class="table-cell">
-                    <div class="user-cell">
-                      <div class="avatar-placeholder kam">
-                        {{ invoice.kam?.name?.charAt(0) || 'K' }}
-                      </div>
-                      <div class="user-info">
-                        <span class="user-name">{{ invoice.kam?.name || 'N/A' }}</span>
-                        <!-- <span class="user-role">{{ invoice.kam?.abbreviation || 'KAM' }}</span> -->
-                      </div>
-                    </div>
-                  </td>
-
-                  <!-- Manager Cell -->
-                  <td class="table-cell">
-                    <div class="user-cell">
-                      <div class="avatar-placeholder manager">
-                        {{ invoice.am?.name?.charAt(0) || 'M' }}
-                      </div>
-                      <div class="user-info">
-                        <span class="user-name">{{ invoice.am?.name || 'N/A' }}</span>
-                        <!-- <span class="user-role">{{ invoice.am?.abbreviation || 'AM' }}</span> -->
-                      </div>
-                    </div>
-                  </td>
-
-                  <!-- Accountant Cell -->
-                  <td class="table-cell">
-                    <div class="user-cell">
-                      @if(invoice.accountant){
-                        <div class="avatar-placeholder accountant">
-                          {{ invoice.accountant?.name?.charAt(0) || 'A' }}
-                        </div>
-                        <div class="user-info">
-                          <span class="user-name">{{ invoice.accountant?.name || 'N/A' }}</span>
-                          <!-- <span class="user-role">{{ invoice.accountant?.abbreviation || 'ACC' }}</span> -->
-                        </div>
-                      } @else {
-                        <div class="no-accountant">
-                          <mat-icon>person_off</mat-icon>
-                          <span>Not Assigned</span>
-                        </div>
-                      }
-                    </div>
-                  </td>
-
-                  <!-- Status Cell -->
-                  <td class="table-cell">
-                    <div class="status-cell">
-                      <span class="status-badge" [ngClass]="getStatusClass(invoice.status)">
-                        <mat-icon class="status-icon">{{ getStatusIcon(invoice.status) }}</mat-icon>
-                        <span class="status-text">{{ getStatusDisplay(invoice.status) }}</span>
-                        @if (invoice.count > 1) {
-                        <span class="status-count">({{invoice.count}})</span>
-                        }
-                      </span>
-                    </div>
-                  </td>
-                </tr>
-              }
-
-              <!-- No Data Row -->
-              @if(invoices.length === 0 && !isLoading){
-                <tr class="no-data-row">
-                  <td class="no-data-cell" colspan="6">
-                    <div class="no-data-content">
-                      <mat-icon>search_off</mat-icon>
-                      <p>No invoices found matching your search</p>
-                    </div>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-
-        <!-- Total Count Card -->
-        @if(invoices.length > 0){
-          <div class="total-count-container">
-            <div class="total-count-card">
-              <div class="total-count-content">
-                <mat-icon class="total-count-icon">summarize</mat-icon>
-                <div class="total-count-info">
-                  <span class="total-count-label">Total Invoices</span>
-                  <span class="total-count-value">{{totalItems}}</span>
+              <!-- Status -->
+              <td class="td-center">
+                <div class="status-cell-wrapper">
+                  <span class="status-pill" [ngClass]="getModernStatusClass(invoice.status)">
+                    <span class="status-dot"></span>
+                    <span>{{ getStatusDisplay(invoice.status) }}</span>
+                  </span>
+                  @if (invoice.count && invoice.count > 1) {
+                    <span class="revision-badge">v{{ invoice.count }}</span>
+                  }
                 </div>
-              </div>
-            </div>
-          </div>
-        }
+              </td>
+            </tr>
+          }
 
-        <!-- Paginator -->
-        <!-- @if(showPaginator){
-          <div class="paginator-container">
-            <mat-paginator
-              [length]="totalItems"
-              [pageSize]="pageSize"
-              [pageSizeOptions]="[5, 10, 20, 50]"
-              [pageIndex]="pageIndex"
-              (page)="onPageChange($event)"
-              class="custom-paginator">
-            </mat-paginator>
-          </div>
-        } -->
-      </div>
-    </mat-card-content>
-  </mat-card>
+          <!-- Empty State -->
+          @if (!isLoading && invoices.length === 0) {
+            <tr>
+              <td colspan="6" class="empty-state-cell">
+                <div class="empty-state-content">
+                  <div class="empty-icon-circle">
+                    <mat-icon>bar_chart</mat-icon>
+                  </div>
+                  <h4>No invoices found</h4>
+                  <p>There are no invoices matching your current filter criteria.</p>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
 
-  <mat-divider></mat-divider>
+      <!-- Loading Overlay -->
+      @if (isLoading) {
+        <div class="table-loading-overlay">
+          <mat-spinner diameter="42" strokeWidth="4"></mat-spinner>
+          <span>Loading report records...</span>
+        </div>
+      }
+    </div>
+  </div>
 </div>

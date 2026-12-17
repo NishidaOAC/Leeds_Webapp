@@ -1,13 +1,25 @@
 <div class="dashboard-container">
 
-
-  @if (auth.getRole().includes('Quality Super Administrator')) {
+  @if (auth.getRole().includes('QualityAdmin')) {
     <app-quality-dashbaord></app-quality-dashbaord>
   } 
 
 
-  @else if (auth.getRole().includes('Super Administrator')) {
+  @else if (auth.getRole().includes('Admin')) {
     <app-matrix-table></app-matrix-table>
   }
 
+  @else if (auth.getRole().includes('KAM')) {
+    <app-matrix-table></app-matrix-table>
+  }
+  @else if (auth.getRole().includes('SalesExecutive')) {
+    <app-matrix-table></app-matrix-table>
+  }
+  @else if (auth.getRole().includes('Manager')) {
+    <app-matrix-table></app-matrix-table>
+  }
+
+  @else if (auth.getRole().includes('Accountant')) {
+    <app-matrix-table></app-matrix-table>
+  }
 </div>

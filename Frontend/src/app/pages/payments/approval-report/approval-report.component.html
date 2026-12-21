@@ -38,8 +38,8 @@
       </div>
     </div>
 
-          <div class="filter-col">
-            <mat-form-field appearance="outline" class="full-width">
+    <div class="report-filters-bar">
+      <mat-form-field appearance="outline" class="filter-field" subscriptSizing="dynamic">
               <mat-label>Team Wise</mat-label>
               <mat-select [(value)]="teamId" (selectionChange)="getTeamWise($event)" [disabled]="isTeamDisabled || isDisabled">
                 @for (item of teams; track item.id ?? $index) {
@@ -48,8 +48,7 @@
                 </mat-option>
                 }
               </mat-select>
-            </mat-form-field>
-          </div>
+      </mat-form-field>
 
       <mat-form-field appearance="outline" class="filter-field" subscriptSizing="dynamic">
         <mat-label>Added By</mat-label>
@@ -114,10 +113,10 @@
 
               <!-- Sales Executive -->
               <td>
-                @if (invoice.salesPerson.name) {
-                  <div class="person-chip" [matTooltip]="invoice.salesPerson.name">
-                    <span class="avatar-circle avatar-sp">{{ getInitials(invoice.salesPerson.name) }}</span>
-                    <span class="person-name">{{ invoice.salesPerson.name }}</span>
+                @if (invoice.salesPerson?.name) {
+                  <div class="person-chip" [matTooltip]="invoice.salesPerson?.name">
+                    <span class="avatar-circle avatar-sp">{{ getInitials(invoice.salesPerson?.name) }}</span>
+                    <span class="person-name">{{ invoice.salesPerson?.name }}</span>
                   </div>
                 } @else {
                   <span class="unassigned-text">—</span>
@@ -126,10 +125,10 @@
 
               <!-- KAM -->
               <td>
-                @if (invoice.kam.name) {
-                  <div class="person-chip" [matTooltip]="invoice.kam.name">
-                    <span class="avatar-circle avatar-kam">{{ getInitials(invoice.kam.name) }}</span>
-                    <span class="person-name">{{ invoice.kam.name }}</span>
+                @if (invoice.kam?.name) {
+                  <div class="person-chip" [matTooltip]="invoice.kam?.name">
+                    <span class="avatar-circle avatar-kam">{{ getInitials(invoice.kam?.name) }}</span>
+                    <span class="person-name">{{ invoice.kam?.name }}</span>
                   </div>
                 } @else {
                   <span class="unassigned-text">—</span>
@@ -138,10 +137,10 @@
 
               <!-- Manager -->
               <td>
-                @if (invoice.am.name) {
-                  <div class="person-chip" [matTooltip]="invoice.am.name">
-                    <span class="avatar-circle avatar-am">{{ getInitials(invoice.am.name) }}</span>
-                    <span class="person-name">{{ invoice.am.name }}</span>
+                @if (invoice.am?.name) {
+                  <div class="person-chip" [matTooltip]="invoice.am?.name">
+                    <span class="avatar-circle avatar-am">{{ getInitials(invoice.am?.name) }}</span>
+                    <span class="person-name">{{ invoice.am?.name }}</span>
                   </div>
                 } @else {
                   <span class="unassigned-text">—</span>
@@ -150,10 +149,10 @@
 
               <!-- Accountant -->
               <td>
-                @if (invoice.accountant.name) {
-                  <div class="person-chip" [matTooltip]="invoice.accountant.name">
-                    <span class="avatar-circle avatar-ma">{{ getInitials(invoice.accountant.name) }}</span>
-                    <span class="person-name">{{ invoice.accountant.name }}</span>
+                @if (invoice.accountant?.name) {
+                  <div class="person-chip" [matTooltip]="invoice.accountant?.name">
+                    <span class="avatar-circle avatar-ma">{{ getInitials(invoice.accountant?.name) }}</span>
+                    <span class="person-name">{{ invoice.accountant?.name }}</span>
                   </div>
                 } @else {
                   <span class="unassigned-text">—</span>
@@ -165,7 +164,7 @@
                 <div class="status-cell-wrapper">
                   <span class="status-pill" [ngClass]="getModernStatusClass(invoice.status)">
                     <span class="status-dot"></span>
-                    <span>{{ getStatusDisplay(invoice.status) }}</span>
+                    <span>{{ getStatusDisplay(invoice.status) || 'Unknown' }}</span>
                   </span>
                   @if (invoice.count && invoice.count > 1) {
                     <span class="revision-badge">v{{ invoice.count }}</span>

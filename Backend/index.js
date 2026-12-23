@@ -6,11 +6,24 @@ const { initScheduler } = require('./scheduler/backupTask');
 
 const app = express();
 
-// Allow local development and production origins with credentials
-app.use(cors({ 
-  origin: (origin, callback) => callback(null, true), 
-  credentials: true 
-}));
+// CORS must return the requesting origin when credentials are enabled.
+const allowedOrigins = new Set(
+  (process.env.CORS_ORIGIN || 'https://leeds.aeroassist.in,https://test-leeds.aeroassist.in,http://localhost:4200')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean)
+);
+const corsOptions = {
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.has(origin)) return callback(null, true);
+    return callback(new Error(`Origin not allowed by CORS: ${origin}`));
+  },
+  credentials: true,
+  methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'Accept', 'Origin', 'X-Requested-With']
+};
+app.use(cors(corsOptions));
+app.options(/.*/, cors(corsOptions));
 
 const AUTH_URL = process.env.AUTH_SERVICE_URL || 'http://localhost:3001';
 const INVOICE_URL = process.env.INVOICE_SERVICE_URL || 'http://localhost:3002';

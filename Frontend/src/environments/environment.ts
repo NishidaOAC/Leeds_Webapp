@@ -6,7 +6,7 @@ export const environment = {
   production: false,
   // apiUrl: 'https://test-leeds-webapp-api.aeroassist.in/api',
     // apiUrl: 'https://leeds-api.aeroassist.in/api',
-     apiUrl:'http://localhost:3000/api',
+    apiUrl:'http://localhost:3000/api',
 };
 
 // apiUrl:'http://3.111.134.199:8000',

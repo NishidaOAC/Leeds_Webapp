@@ -159,18 +159,18 @@ mat-nav-list.sidebar-list,
   .logodark {
     display: flex !important;
     align-items: center !important;
-    justify-content: center !important;
+    justify-content: flex-start !important;
     width: 100% !important;
     height: 100% !important;
+    text-decoration: none !important;
+    padding-left: 6px !important;
 
-    img {
-      display: block !important;
-      max-width: 100% !important;
-      max-height: 42px !important;
-      width: auto !important;
-      height: auto !important;
-      object-fit: contain !important;
-      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35)) !important;
+    .brand-name {
+      font-size: 18px !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.02em !important;
+      color: #ffffff !important;
+      white-space: nowrap !important;
     }
   }
 }

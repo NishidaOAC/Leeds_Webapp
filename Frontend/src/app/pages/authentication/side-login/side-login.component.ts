@@ -11,21 +11,37 @@ import { AuthService } from '../auth.service';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatDialog } from '@angular/material/dialog';
 import { ForgotPassword } from './forgot-password/forgot-password';
+
 @Component({
   selector: 'app-side-login',
-  imports: [RouterModule, FormsModule, ReactiveFormsModule, MatCardModule, MatFormFieldModule, MatCheckboxModule, MatInputModule,
-    MatButtonModule, MatIconModule
+  imports: [
+    RouterModule,
+    FormsModule,
+    ReactiveFormsModule,
+    MatCardModule,
+    MatFormFieldModule,
+    MatCheckboxModule,
+    MatInputModule,
+    MatButtonModule,
+    MatIconModule,
+    MatProgressSpinnerModule
   ],
   templateUrl: './side-login.component.html',
   styleUrls: ['./side-login.component.scss']
 })
 export class AppSideLoginComponent {
   loginForm: FormGroup;
+  isSubmitting = false;
+  errorMessage = '';
+  hidePassword = true;
+
   private fb = inject(FormBuilder);
   private auth = inject(AuthService);
   private router = inject(Router);
+  private dialog = inject(MatDialog);
 
   constructor() {
     this.loginForm = this.fb.group({
@@ -38,58 +54,55 @@ export class AppSideLoginComponent {
 
   loadRememberedUser(): void {
     const rememberMe = localStorage.getItem('rememberMe') === 'true';
-    const rememberedEmail = localStorage.getItem('rememberedEmail');
+    const rememberedEmpNo = localStorage.getItem('rememberedEmpNo');
 
-    if (rememberMe && rememberedEmail) {
+    if (rememberMe && rememberedEmpNo) {
       this.loginForm.patchValue({
-        email: rememberedEmail,
+        empNo: rememberedEmpNo,
         rememberMe: true
       });
     }
   }
-  
-
-  hidePassword = true; 
-
 
   togglePasswordVisibility(): void {
     this.hidePassword = !this.hidePassword;
   }
 
   submit() {
-    if (this.loginForm.invalid) {
+    if (this.loginForm.invalid || this.isSubmitting) {
       this.loginForm.markAllAsTouched();
       return;
     }
+
+    this.errorMessage = '';
+    this.isSubmitting = true;
 
     const rememberMe = this.loginForm.get('rememberMe')?.value;
     const empNo = this.loginForm.get('empNo')?.value;
     const password = this.loginForm.get('password')?.value;
     if (rememberMe) {
       localStorage.setItem('rememberedEmpNo', empNo);
-      localStorage.setItem('rememberedPassword', password);
       localStorage.setItem('rememberMe', 'true');
     } else {
       localStorage.removeItem('rememberedEmpNo');
       localStorage.removeItem('rememberedPassword');
       localStorage.removeItem('rememberMe');
     }
-    const loginData = {
-      empNo: empNo,
-      password: password
-    }
-    this.auth.login(loginData).subscribe({
+
+    this.auth.login({ empNo, password }).subscribe({
       next: (res: any) => {
+        this.isSubmitting = false;
         this.auth.storeAuthData(res.data);
-        this.router.navigateByUrl('/dashboard'); // ✅ correct route
+        this.router.navigateByUrl('/dashboard');
       },
       error: (err) => {
+        this.isSubmitting = false;
+        this.errorMessage = err?.error?.message || 'Invalid credentials. Please try again.';
         console.error('Login failed', err);
       },
     });
   }
 
-  private dialog = inject(MatDialog);
   openForgotPasswordDialog(): void {
     this.dialog.open(ForgotPassword, {
       width: '400px',
@@ -97,5 +110,4 @@ export class AppSideLoginComponent {
       autoFocus: true
     });
   }
-
 }

@@ -4,11 +4,10 @@ import { Component } from '@angular/core';
   selector: 'app-branding',
   imports: [],
   template: `
-    <a href="/" class="logodark">
-      <img
-        src="./assets/images/logos/fintech_logo.jpeg" width="230"
-        alt="logo"
-      />
+    <a href="/" class="logodark" style="text-decoration: none;">
+      <span style="font-size: 18px; font-weight: 700; color: #ffffff; letter-spacing: 0.02em;">
+        AeroAssist
+      </span>
     </a>
   `,
 })

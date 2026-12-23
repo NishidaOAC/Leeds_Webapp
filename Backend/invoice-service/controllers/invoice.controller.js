@@ -510,7 +510,7 @@ exports.addPI = async (req, res) => {
             recipientEmail = am.user ? am.user.email : null;
             notificationRecipientId = amId;
             if (!recipientEmail) {
-                return res.send("AM project email is missing.\n Please inform the admin to add it.");
+                return res.send("AM email is missing.\n Please inform the admin to add it.");
             }
         } else if (paymentMode === 'WireTransfer') {
             const kam = await getUserById(
@@ -522,7 +522,7 @@ exports.addPI = async (req, res) => {
             recipientEmail = kam.user ? kam.user.email : null;
             notificationRecipientId = kamId;
             if (!recipientEmail) {
-                return res.send("KAM project email is missing. \n Please inform the admin to add it.");
+                return res.send("KAM email is missing. \n Please inform the admin to add it.");
             }
         }
 
@@ -1293,7 +1293,7 @@ exports.addPIAM = async (req, res) => {
         recipientEmail = am.user ? am.user.email : null;
         notificationRecipientId = accountantId;
         if (!recipientEmail) {
-            return res.send("AM project email is missing.\n Please inform the admin to add it.");
+            return res.send("AM email is missing.\n Please inform the admin to add it.");
         }
     } else if (paymentMode === 'WireTransfer') {
         const accountant = await getUserById(
@@ -3462,7 +3462,7 @@ exports.updateKAM = async (req, res) => {
         // Legacy UserPosition lookup removed in favour of auth-service user API
 
         // if (!kam?.projectMailId) {
-        //     return res.send("KAM project email is missing. Please inform the admin to add it.");
+        //     return res.send("KAM email is missing. Please inform the admin to add it.");
         // }
 
             const kam = await getUserById(

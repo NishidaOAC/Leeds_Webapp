@@ -10,6 +10,7 @@ const teamRoutes = require('./routes/teamRoutes');
 const { sequelize, testConnection } = require('./config/database');
 const { publishEvent } = require('./utils/eventPublisher');
 const initializeSystem = require('./models/initializeSystem');
+const addLoginLockoutColumns = require('./migrations/20261218-add-login-lockout-columns');
 // Initialize logger
 const logger = winston.createLogger({
   level: process.env.LOG_LEVEL || 'info',
@@ -27,10 +28,23 @@ const app = express();
 
 // Middleware
 app.use(helmet());
-app.use(cors({
-  origin: process.env.CORS_ORIGIN || '*',
-  credentials: true
-}));
+const allowedOrigins = new Set(
+  (process.env.CORS_ORIGIN || 'https://leeds.aeroassist.in,https://test-leeds.aeroassist.in,http://localhost:4200')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean)
+);
+const corsOptions = {
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.has(origin)) return callback(null, true);
+    return callback(new Error(`Origin not allowed by CORS: ${origin}`));
+  },
+  credentials: true,
+  methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'Accept', 'Origin', 'X-Requested-With']
+};
+app.use(cors(corsOptions));
+app.options(/.*/, cors(corsOptions));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -107,6 +121,7 @@ async function startServer() {
     if (!dbConnected) {
       logger.warn('Database connection failed. Server is running, but database operations will fail until PostgreSQL is running.');
     } else {
+      await addLoginLockoutColumns.up(sequelize);
       // Sync database models (alter: true automatically adds missing columns like personalEmail)
       await sequelize.sync({ alter: true });
       try {

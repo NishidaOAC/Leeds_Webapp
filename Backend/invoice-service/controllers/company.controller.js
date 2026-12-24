@@ -1,4 +1,5 @@
 const Company = require("../models/company");
+const PerformaInvoice = require("../models/PerformaInvoice");
 const { Op, sequelize } = require('sequelize');
 const axios = require('axios');
 
@@ -246,4 +247,50 @@ exports.getSuplliers = async (req, res) => {
     res.send(error.message); // Send a 500 status if there's an error
   }
 }
+
+exports.getCompanyById = async (req, res) => {
+  try {
+    const company = await Company.findByPk(req.params.id);
+    if (!company) {
+      return res.status(404).json({ success: false, message: 'Customer not found' });
+    }
+    return res.status(200).json(company);
+  } catch (error) {
+    console.error('Get Company By ID Error:', error);
+    return res.status(500).json({ success: false, message: error.message || 'Error fetching customer details' });
+  }
+};
+
+exports.deleteCompany = async (req, res) => {
+  try {
+    const companyId = req.params.id;
+    const company = await Company.findByPk(companyId);
+
+    if (!company) {
+      return res.status(404).json({ success: false, message: 'Customer not found' });
+    }
+
+    const linkedInvoice = await PerformaInvoice.findOne({
+      where: {
+        [Op.or]: [
+          { customerId: companyId },
+          { supplierId: companyId }
+        ]
+      }
+    });
+
+    if (linkedInvoice) {
+      return res.status(409).json({
+        success: false,
+        message: 'Cannot delete customer because it is linked to existing invoices.'
+      });
+    }
+
+    await company.destroy();
+    return res.status(200).json({ success: true, message: 'Customer deleted successfully' });
+  } catch (error) {
+    console.error('Delete Company Error:', error);
+    return res.status(500).json({ success: false, message: error.message || 'Error deleting customer' });
+  }
+};
 

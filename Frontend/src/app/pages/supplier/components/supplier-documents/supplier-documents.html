@@ -58,18 +58,6 @@
               {{ supplierData.expiryDate ? (supplierData.expiryDate | date:'dd MMM yyyy') : '—' }}
             </span>
           </div>
-
-          <div class="metric-item">
-            <span class="metric-label">Current Reviewer</span>
-            <span class="metric-value">{{ supplierData.currentReviewer || '—' }}</span>
-          </div>
-
-          <div class="metric-item">
-            <span class="metric-label">Review Status</span>
-            <span class="status-pill" [ngClass]="(supplierData.status || 'pending').toLowerCase()">
-              {{ supplierData.status || 'PENDING' }}
-            </span>
-          </div>
         </div>
       </div>
     </mat-card-content>

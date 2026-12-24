@@ -364,8 +364,9 @@
   }
 
   td {
-    height: 66px;
-    padding: 9px 14px;
+    height: auto;
+    min-height: 66px;
+    padding: 10px 14px;
     border-bottom: 1px solid #edf1f5;
     color: #25384b;
     font-size: 12px;
@@ -446,9 +447,29 @@
   .validity-icon { width: 16px; height: 16px; color: #5480ac; font-size: 16px; }
   .validity-cell.urgent { color: #c2413a; font-weight: 700; }
   .validity-cell.urgent .validity-icon { color: #dc4c43; }
-  .certs-cell { max-width: 0; }
-  .doc-pill-container { display: flex; max-height: 48px; flex-wrap: wrap; gap: 4px; overflow: hidden; }
-  .doc-pill { display: inline-flex; max-width: 100%; align-items: center; gap: 4px; padding: 4px 6px; border: 1px solid #e2e9f0; border-radius: 7px; color: #566a7e; background: #f7f9fc; font-size: 9.5px; }
+  .certs-cell {
+    max-width: 0;
+    vertical-align: middle;
+  }
+  .doc-pill-container {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+  }
+  .doc-pill {
+    display: inline-flex;
+    max-width: 100%;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 7px;
+    border: 1px solid #e2e9f0;
+    border-radius: 7px;
+    color: #566a7e;
+    background: #f7f9fc;
+    font-size: 10px;
+    line-height: 1.2;
+  }
   .doc-pill > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .doc-icon { width: 14px; height: 14px; flex: 0 0 14px; color: #dc4b58; font-size: 14px; }
   .unassigned-text { color: #9aa8b7; font-size: 10.5px; }

@@ -15,4 +15,11 @@ export const routes: Routes = [
             c => c.AddCompanyComponent
         )
     },
+    {
+        path: 'view/:id',
+        loadComponent: () =>
+        import('./company-detailed/company-detailed.component').then(
+            c => c.CompanyDetailedComponent
+        )
+    },
 ];

@@ -122,7 +122,7 @@ export class CompanyComponent {
 
   private route = inject(ActivatedRoute);
   openCompany(row: any) {
-    this.router.navigate(['../visit', row.id], { relativeTo: this.route });
+    this.router.navigate(['view', row.id], { relativeTo: this.route });
   }
 
   selectedCompany: any = null
@@ -143,7 +143,8 @@ export class CompanyComponent {
           this.snackBar.open('Customer deleted successfully', 'Close', { duration: 3000 });
         },
         error: (err) => {
-          this.snackBar.open('Error deleting customer', 'Close', { duration: 3000 });
+          const msg = err?.error?.message || 'Error deleting customer';
+          this.snackBar.open(msg, 'Close', { duration: 4000 });
         },
       });
     }

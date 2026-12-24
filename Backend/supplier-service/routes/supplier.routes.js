@@ -67,14 +67,6 @@ router.post(
 
 
 
-router.put(
-  '/approve/:supplierId', 
-  authenticateToken, 
-  authorizePower('Admin', 'QualityAdmin', 'SuperAdmin'), 
-  supplierCtrl.approveSupplier
-);
-
-
 router.delete(
   '/documents/:documentId', 
   authenticateToken, 

@@ -47,15 +47,6 @@ const Supplier = sequelize.define('Supplier', {
   poNumber: { type: DataTypes.STRING, allowNull: true },
   poDate: { type: DataTypes.DATEONLY, allowNull: true },
   expiryDate: { type: DataTypes.DATEONLY, allowNull: true },
-  status: {
-    type: DataTypes.ENUM('PENDING', 'APPROVED', 'REJECTED'),
-    defaultValue: 'PENDING'
-  },
-  currentReviewer: {
-    type: DataTypes.ENUM('SALES', 'QUALITY'),
-    allowNull: false,
-    defaultValue: 'SALES'
-  },
   additionalDocuments: {
     type: DataTypes.JSON,
     allowNull: true,

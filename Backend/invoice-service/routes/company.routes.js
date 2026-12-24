@@ -8,11 +8,15 @@ router.post("/", CompController.addCompany);
 
 router.patch("/:id", CompController.updateCompany);
 
+router.delete("/:id", CompController.deleteCompany);
+
 router.get("/customers", CompController.getCustomers);
 
 router.get("/suppliers", CompController.getSuplliers);
 
 router.get("/qualified/suppliers", CompController.getSuppliersWithQualification);
+
+router.get("/:id", CompController.getCompanyById);
 
 
 module.exports = router;

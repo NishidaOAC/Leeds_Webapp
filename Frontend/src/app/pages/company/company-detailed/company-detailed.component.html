@@ -1,137 +1,171 @@
- @if(company){
-  <ng-container>
+<div class="customer-detail-page">
+  <div class="page-header">
+    <a mat-button class="back-btn" routerLink="/dashboard/company">
+      <mat-icon>arrow_back</mat-icon>
+      Back to Customer List
+    </a>
+    <h2 class="page-title">Customer Information</h2>
+    <p class="page-subtitle">View registered contact, address, and account details.</p>
+  </div>
 
-    <mat-card class="example-card">
-      <div class="row">
-        <div class="col">
-          <mat-card-header>
-            <mat-card-title>CUSTOMER INFORMATION</mat-card-title>
-          </mat-card-header>
-        </div>
-        <div class="col">
-          <mat-card-header>
-            <button mat-mini-fab color="primary" aria-label="Example icon button with a home icon"
-              class="d-block mr-0 ml-auto" onclick="history.back()">
-              <mat-icon>exit_to_app</mat-icon>
-            </button>
-          </mat-card-header>
-        </div>
-      </div>
-  
+  @if (isLoading) {
+    <mat-card class="detail-card">
       <mat-card-content>
-        <mat-card class="example-card">
-        <div class="row">
-          <div class="col">
-            <mat-list>
-              <mat-list-item>
-                <h4>&nbsp;&nbsp;&nbsp;&nbsp; Name :&nbsp; &nbsp;<span style="font-weight: normal;">{{company.companyName}}</span></h4>
-            </mat-list-item>
-  
-  
-            <!-- <mat-list>
-              <h4>&nbsp;&nbsp;&nbsp;&nbsp;Customer : {{company.customer | titlecase}}</h4>
-            </mat-list>
-  
-  
-            <mat-list>
-              <h4>&nbsp;&nbsp;&nbsp;&nbsp;Supplier :{{company.supplier | titlecase}}</h4>
-            </mat-list> -->
-            <mat-list-item>
-              <h4>&nbsp;&nbsp;&nbsp;&nbsp;Contact Person :<span style="font-weight: normal;">{{company.contactPerson}}</span></h4>
-            </mat-list-item>
-            <mat-list-item>
-              <h4>&nbsp;&nbsp;&nbsp;&nbsp;Designation :<span style="font-weight: normal;">{{company.designation}}</span></h4>
-            </mat-list-item>
-            <mat-list-item>
-              <h4>&nbsp;&nbsp;&nbsp;&nbsp;Email :<span style="font-weight: normal;"> {{company.email}}</span></h4>
-            </mat-list-item>
-            <mat-list-item>
-              <h4>&nbsp;&nbsp;&nbsp;&nbsp;Website : <span style="font-weight: normal;">{{company.website}}</span></h4>
-            </mat-list-item>
-            <mat-list-item>
-              <h4>&nbsp;&nbsp;&nbsp;&nbsp;Phone Number : <span style="font-weight: normal;">{{company.phoneNumber}}</span></h4>
-            </mat-list-item>
-          </mat-list>
-          </div>
-          <div class="col">
-          <mat-list>
-  
-  
-            <mat-list-item>
-              <h4>&nbsp;&nbsp;&nbsp;&nbsp;Address 1:<span style="font-weight: normal;"> {{company.address1}}</span></h4>
-            </mat-list-item>
-            <mat-list-item>
-              <h4>&nbsp;&nbsp;&nbsp;&nbsp;Address 2: <span style="font-weight: normal;">{{company.address2}}</span></h4>
-            </mat-list-item>
-            <mat-list-item>
-              <h4>&nbsp;&nbsp;&nbsp;&nbsp;City: <span style="font-weight: normal;">{{company.city}}</span></h4>
-            </mat-list-item>
-            <mat-list-item>
-              <h4>&nbsp;&nbsp;&nbsp;&nbsp;State: <span style="font-weight: normal;">{{company.state}}</span></h4>
-            </mat-list-item>
-            <mat-list-item>
-              <h4>&nbsp;&nbsp;&nbsp;&nbsp;Country:<span style="font-weight: normal;"> {{company.country}}</span></h4>
-            </mat-list-item>
-            <mat-list-item>
-              <h4>&nbsp;&nbsp;&nbsp;&nbsp;Zipcode: <span style="font-weight: normal;">{{company.zipcode}}</span></h4>
-            </mat-list-item>
-          
-            <!-- <mat-list-item>
-              <h4>&nbsp;&nbsp;&nbsp;&nbsp;DHL A/c No: <span style="font-weight: normal;">{{company.zipcode}}</span></h4>
-            </mat-list-item> -->
-          </mat-list>
-          </div>
-          <div class="col">
-          <mat-list>
-  
-  
-            <mat-list-item>
-              <h4>&nbsp;&nbsp;&nbsp;&nbsp;LinkedIn:<span style="font-weight: normal;">{{company.linkedIn}}</span> </h4>
-            </mat-list-item>
-            <mat-list-item>
-              <h4>&nbsp;&nbsp;&nbsp;&nbsp;Remarks:<span style="font-weight: normal;"> {{company.remarks}}</span></h4>
-            </mat-list-item>
-            <mat-list-item>
-              <h4>&nbsp;&nbsp;&nbsp;&nbsp;Code:<span style="font-weight: normal;">  {{company.code}}</span></h4>
-            </mat-list-item>
-
-            @if(company.supplier){
-              <ng-container>
-                <mat-list-item>
-                  <h4>&nbsp;&nbsp;&nbsp;&nbsp;Supplier: 
-                    <span style="font-weight: normal;">Yes</span>
-                  </h4>
-                </mat-list-item>
-              </ng-container>
-            }
-
-            @if(company.customer){
-              <ng-container>
-                <mat-list-item>
-                  <h4>&nbsp;&nbsp;&nbsp;&nbsp;Customer: 
-                    <span style="font-weight: normal;">Yes</span>
-                  </h4>
-                </mat-list-item>
-              </ng-container>
-            }
-           
-            
-            
-            
-              
-
-            <!-- <mat-list-item>
-              <h4>&nbsp;&nbsp;&nbsp;&nbsp;FedEx A/c No.:<span style="font-weight: normal;">  {{company.team.teamName}}</span></h4>
-            </mat-list-item> -->
-          </mat-list>
-          </div>
+        <div class="state-box">
+          <mat-progress-spinner mode="indeterminate" diameter="36"></mat-progress-spinner>
+          <p>Loading customer details...</p>
         </div>
-      </mat-card>
-
-  
-
-  
       </mat-card-content>
     </mat-card>
-  </ng-container>
- }
+  } @else if (errorMessage) {
+    <mat-card class="detail-card">
+      <mat-card-content>
+        <div class="state-box error">
+          <mat-icon>error_outline</mat-icon>
+          <h4>{{ errorMessage }}</h4>
+          <button mat-stroked-button color="primary" routerLink="/dashboard/company">
+            Return to Customer List
+          </button>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  } @else if (company) {
+    <!-- Summary Header Card -->
+    <mat-card class="detail-card summary-card">
+      <mat-card-content>
+        <div class="summary-row">
+          <div class="entity-identity">
+            <div class="avatar-badge">
+              {{ (company.companyName || 'C').charAt(0) | uppercase }}
+            </div>
+            <div>
+              <h3 class="company-name">{{ company.companyName }}</h3>
+              <div class="meta-chips">
+                @if (company.code) {
+                  <span class="code-pill">{{ company.code }}</span>
+                }
+                @if (company.customer) {
+                  <span class="role-pill customer">Customer</span>
+                }
+                @if (company.supplier) {
+                  <span class="role-pill supplier">Supplier</span>
+                }
+              </div>
+            </div>
+          </div>
+
+          <div class="quick-contact">
+            @if (company.email) {
+              <a [href]="'mailto:' + company.email" class="contact-link">
+                <mat-icon>mail_outline</mat-icon>
+                <span>{{ company.email }}</span>
+              </a>
+            }
+            @if (company.phoneNumber) {
+              <span class="contact-item">
+                <mat-icon>call</mat-icon>
+                <span>{{ company.phoneNumber }}</span>
+              </span>
+            }
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Details Grid -->
+    <div class="details-grid">
+      <!-- Contact Details -->
+      <mat-card class="detail-card">
+        <div class="card-section-header">
+          <mat-icon>person_outline</mat-icon>
+          <h4>Contact Details</h4>
+        </div>
+        <mat-card-content>
+          <div class="info-list">
+            <div class="info-item">
+              <span class="label">Contact Person</span>
+              <span class="value">{{ company.contactPerson || '—' }}</span>
+            </div>
+            <div class="info-item">
+              <span class="label">Designation</span>
+              <span class="value">{{ company.designation || '—' }}</span>
+            </div>
+            <div class="info-item">
+              <span class="label">Email</span>
+              <span class="value">{{ company.email || '—' }}</span>
+            </div>
+            <div class="info-item">
+              <span class="label">Phone Number</span>
+              <span class="value">{{ company.phoneNumber || '—' }}</span>
+            </div>
+            <div class="info-item">
+              <span class="label">Website</span>
+              <span class="value">
+                @if (company.website) {
+                  <a [href]="company.website" target="_blank" rel="noopener noreferrer" class="inline-link">
+                    {{ company.website }}
+                  </a>
+                } @else {
+                  —
+                }
+              </span>
+            </div>
+            <div class="info-item">
+              <span class="label">LinkedIn</span>
+              <span class="value">{{ company.linkedIn || '—' }}</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Address Details -->
+      <mat-card class="detail-card">
+        <div class="card-section-header">
+          <mat-icon>location_on</mat-icon>
+          <h4>Address &amp; Location</h4>
+        </div>
+        <mat-card-content>
+          <div class="info-list">
+            <div class="info-item">
+              <span class="label">Address Line 1</span>
+              <span class="value">{{ company.address1 || '—' }}</span>
+            </div>
+            <div class="info-item">
+              <span class="label">Address Line 2</span>
+              <span class="value">{{ company.address2 || '—' }}</span>
+            </div>
+            <div class="info-item">
+              <span class="label">City</span>
+              <span class="value">{{ company.city || '—' }}</span>
+            </div>
+            <div class="info-item">
+              <span class="label">State</span>
+              <span class="value">{{ company.state || '—' }}</span>
+            </div>
+            <div class="info-item">
+              <span class="label">Country</span>
+              <span class="value">{{ company.country || '—' }}</span>
+            </div>
+            <div class="info-item">
+              <span class="label">Zipcode</span>
+              <span class="value">{{ company.zipcode || '—' }}</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Remarks -->
+      @if (company.remarks) {
+        <mat-card class="detail-card full-span">
+          <div class="card-section-header">
+            <mat-icon>notes</mat-icon>
+            <h4>Remarks</h4>
+          </div>
+          <mat-card-content>
+            <p class="remarks-text">{{ company.remarks }}</p>
+          </mat-card-content>
+        </mat-card>
+      }
+    </div>
+  }
+</div>

@@ -39,11 +39,11 @@ getqualifiedSuppliers(): Observable<Company[]> {
   }
 
   getCompanyInfo(id: any) {
-    return this.http.get(this.apiUrl + "/company/" + id);
+    return this.http.get(`${this.apiUrl}/${id}`);
   }
 
   deleteCompany(id: number) {
-    return this.http.delete(`${this.apiUrl}/company/` +id);
+    return this.http.delete(`${this.apiUrl}/${id}`);
   }
   
 

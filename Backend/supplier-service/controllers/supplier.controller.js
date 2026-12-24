@@ -56,8 +56,6 @@ exports.onboardSupplier = async (req, res) => {
             statusRecord = await OnboardingStatus.findOne({ where: { code: statusCode } });
         }
 
-        let initialReviewer = isCertified ? 'QUALITY' : 'SALES';
-
         const lastSupplier = await Supplier.findOne({
             where: { internalSupplierNumber: { [Op.like]: 'LAD/AS/%' } },
             order: [['internalSupplierNumber', 'DESC']],
@@ -165,8 +163,6 @@ exports.onboardSupplier = async (req, res) => {
             certifications: certsJsonData,
             additionalDocuments: supportDocsJsonData, // 👈 Saved directly to JSON payload field block
             hasSefAndTradeRef: hasRefs,
-            currentReviewer: initialReviewer,
-            status: 'PENDING',
             onboardingStatusId: statusRecord ? statusRecord.id : null,
             // Safely fallback to 1 year ahead only if certified and no valid expiry was given
             expiryDate: parsedExpiryDate || (isCertified ? moment().add(1, 'year').toDate() : null),
@@ -489,8 +485,6 @@ exports.updateSupplier = async (req, res) => {
             });
         }
 
-        let initialReviewer = isCertified ? 'QUALITY' : 'SALES';
-
         // --- 7. Final Update Statement ---
         await Supplier.update({
             name,
@@ -499,13 +493,11 @@ exports.updateSupplier = async (req, res) => {
             certifications: isCertified ? newCertsJson : [],
             additionalDocuments: !isCertified ? newSupportDocsJson : [],
             hasSefAndTradeRef: hasRefs,
-            currentReviewer: initialReviewer,
             onboardingStatusId: statusRecord ? statusRecord.id : currentSupplier.onboardingStatusId,
             expiryDate: sanitizedExpiryDate || currentSupplier.expiryDate,
             poNumber: (!isCertified && poNumber) ? poNumber : null,
             poDate: !isCertified ? sanitizedPoDate : null,
-            tradeReferences: tradeReferences ? (typeof tradeReferences === 'string' ? JSON.parse(tradeReferences) : tradeReferences) : null,
-            status: 'PENDING'
+            tradeReferences: tradeReferences ? (typeof tradeReferences === 'string' ? JSON.parse(tradeReferences) : tradeReferences) : null
         }, { where: { id }, transaction });
 
         if (newDocumentRecords.length > 0) {
@@ -732,30 +724,6 @@ exports.deleteSupplier = async (req, res) => {
         if (transaction) await transaction.rollback();
         console.error("Delete Error:", error);
         res.status(500).json({ success: false, message: error.message });
-    }
-};
-
-exports.approveSupplier = async (req, res) => {
-    try {
-        const { supplierId } = req.params;
-        const supplier = await Supplier.findByPk(supplierId);
-
-        if (!supplier) return res.status(404).json({ message: "Supplier not found" });
-
-        // The expiryDate was already defined during the "onboardSupplier" phase
-        // based on your manual input or the certificates.
-        await supplier.update({
-            status: 'APPROVED',
-            isActive: true
-            // No need to change expiryDate here, keep the manual one entered earlier
-        });
-
-        res.json({
-            message: `Supplier Approved as ${supplier.onboardingStatusId}`,
-            validUntil: supplier.expiryDate
-        });
-    } catch (error) {
-        res.status(500).json({ error: error.message });
     }
 };
 
